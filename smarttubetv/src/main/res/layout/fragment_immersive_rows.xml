@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <!-- Constant text sizes: no need to layout the whole page on every card change -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -17,22 +18,21 @@
 
         <TextView
             android:id="@+id/immersive_title"
-            android:layout_width="wrap_content"
+            android:layout_width="560dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:maxLines="2"
-            android:maxWidth="560dp"
+            android:gravity="bottom|start"
+            android:lines="2"
             android:textColor="@color/card_default_text"
             android:textSize="28sp" />
 
         <TextView
             android:id="@+id/immersive_info"
-            android:layout_width="wrap_content"
+            android:layout_width="560dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:ellipsize="end"
-            android:maxWidth="560dp"
             android:singleLine="true"
             android:textColor="@color/card_default_text_secondary"
             android:textSize="16sp" />

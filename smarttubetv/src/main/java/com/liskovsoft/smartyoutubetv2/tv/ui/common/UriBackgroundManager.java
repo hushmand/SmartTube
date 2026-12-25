@@ -6,7 +6,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -177,9 +176,11 @@ public class UriBackgroundManager {
 
         Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(result);
-        // Cheap blur: shrink and stretch back
-        Bitmap small = Bitmap.createScaledBitmap(image, width / 5, height / 5, true);
-        canvas.drawBitmap(small, null, new Rect(0, 0, width, height), new Paint(Paint.FILTER_BITMAP_FLAG));
+        // Cheap blur: shrink and stretch back. Step by step, otherwise the picture becomes blocky.
+        for (int scale : new int[] {2, 4, 2, 1}) {
+            image = Bitmap.createScaledBitmap(image, width / scale, height / scale, true);
+        }
+        canvas.drawBitmap(image, 0, 0, null);
 
         Paint paint = new Paint(Paint.DITHER_FLAG);
         paint.setShader(new LinearGradient(isRtl ? width : 0, 0, isRtl ? 0 : width, 0,

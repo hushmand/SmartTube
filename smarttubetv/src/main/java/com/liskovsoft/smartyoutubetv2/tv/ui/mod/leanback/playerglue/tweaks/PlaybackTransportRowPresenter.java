@@ -1039,6 +1039,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     protected RowPresenter.ViewHolder createRowViewHolder(ViewGroup parent) {
         View v = LayoutInflater.from(parent.getContext()).inflate(
                 com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_playback_transport_controls_row, parent, false);
+        // MOD: full screen row. Title at the top, controls at the bottom.
+        v.setMinimumHeight(parent.getResources().getDisplayMetrics().heightPixels - parent.getResources().getDimensionPixelSize(
+                com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_controls_row_vertical_margin));
         ViewHolder vh = new ViewHolder(v, mDescriptionPresenter);
         initRow(vh);
         return vh;

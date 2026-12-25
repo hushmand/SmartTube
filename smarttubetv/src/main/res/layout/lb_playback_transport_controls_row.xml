@@ -13,14 +13,16 @@
     android:clipToPadding="false"
     android:paddingBottom="@dimen/lb_playback_transport_control_row_padding_bottom" >
 
+    <!-- MOD: takes the free space of the row (see PlaybackTransportRowPresenter), so the title is at the top of the screen -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" >
+        android:layout_height="wrap_content"
+        android:layout_weight="1" >
         <LinearLayout
             android:id="@+id/controls_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
+            android:layout_gravity="top"
             android:clipToPadding="false"
             android:paddingStart="?attr/browsePaddingStart"
             android:paddingEnd="?attr/browsePaddingEnd"
@@ -41,6 +43,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top"
+                android:layout_marginEnd="@dimen/player_title_margin_end"
                 android:clipToPadding="false"
                 android:gravity="bottom" />
         </LinearLayout>
@@ -70,7 +73,7 @@
 
     <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:id="@+id/transport_row"
         android:orientation="vertical"
         android:paddingStart="?attr/browsePaddingStart"

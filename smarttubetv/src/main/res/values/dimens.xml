@@ -8,6 +8,13 @@
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">12sp</dimen>
 
+    <!-- Immersive list: space for the row header, then card height + paddings -->
+    <dimen name="immersive_row_align_top">36dp</dimen>
+    <dimen name="immersive_row_extra_height">76dp</dimen>
+    <!-- Collapsed sidebar. Shouldn't reach the zoomed first card (starts at 56dp). -->
+    <dimen name="navigation_rail_width">46dp</dimen>
+    <dimen name="navigation_rail_icon_size">34dp</dimen>
+
     <dimen name="shorts_card_width">120dp</dimen>
     <dimen name="shorts_card_height">200dp</dimen>
 
@@ -60,6 +67,10 @@
     <dimen name="lb_playback_controls_time_text_size">16sp</dimen>
 
     <!-- Player title -->
+    <!-- Space above and below the controls row -->
+    <dimen name="player_controls_row_vertical_margin">56dp</dimen>
+    <!-- Don't overlap the clock in the corner -->
+    <dimen name="player_title_margin_end">120dp</dimen>
     <dimen name="lb_details_description_title_text_size">28sp</dimen>
     <dimen name="lb_details_description_title_resized_text_size">24sp</dimen>
 

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rows are added below the text. See VideoRowsFragment -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="bottom"
+        android:orientation="vertical"
+        android:paddingStart="?attr/browsePaddingStart"
+        android:paddingEnd="?attr/browsePaddingEnd"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/immersive_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:maxWidth="560dp"
+            android:textColor="@color/card_default_text"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/immersive_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxWidth="560dp"
+            android:singleLine="true"
+            android:textColor="@color/card_default_text_secondary"
+            android:textSize="16sp" />
+    </LinearLayout>
+</LinearLayout>

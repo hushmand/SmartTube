@@ -77,6 +77,9 @@
     <!-- App dialogs: same surface for the title and the list -->
     <color name="lb_preference_decor_list_background">@color/scheme_grey_background</color>
 
+    <!-- Empty section (e.g. sign in message): same background as the sidebar -->
+    <color name="lb_error_background_color_translucent">@android:color/transparent</color>
+
     <!-- Search page mic button color -->
     <color name="lb_speech_orb_not_recording">@color/orb_color</color>
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>

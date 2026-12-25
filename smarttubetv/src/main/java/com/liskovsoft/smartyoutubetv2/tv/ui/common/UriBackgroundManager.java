@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -33,7 +34,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 public class UriBackgroundManager {
     private static final String TAG = UriBackgroundManager.class.getSimpleName();
     private static final int BACKGROUND_UPDATE_DELAY_MS = 300;
-    // Small on purpose: cheap to decode and becomes soft when stretched to the full screen
+    // Small on purpose: cheap to decode. The details aren't visible anyway.
     private static final int IMMERSIVE_WIDTH_PX = 320;
     private static final int IMMERSIVE_HEIGHT_PX = 180;
     private Uri mBackgroundURI;
@@ -176,11 +177,13 @@ public class UriBackgroundManager {
 
         Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(result);
-        canvas.drawBitmap(image, 0, 0, null);
+        // Cheap blur: shrink and stretch back
+        Bitmap small = Bitmap.createScaledBitmap(image, width / 5, height / 5, true);
+        canvas.drawBitmap(small, null, new Rect(0, 0, width, height), new Paint(Paint.FILTER_BITMAP_FLAG));
 
         Paint paint = new Paint(Paint.DITHER_FLAG);
         paint.setShader(new LinearGradient(isRtl ? width : 0, 0, isRtl ? 0 : width, 0,
-                ColorUtils.setAlphaComponent(color, 0xF0), ColorUtils.setAlphaComponent(color, 0x80), Shader.TileMode.CLAMP));
+                ColorUtils.setAlphaComponent(color, 0xF0), ColorUtils.setAlphaComponent(color, 0x90), Shader.TileMode.CLAMP));
         canvas.drawRect(0, 0, width, height, paint);
         paint.setShader(new LinearGradient(0, height * 0.4f, 0, height,
                 ColorUtils.setAlphaComponent(color, 0), ColorUtils.setAlphaComponent(color, 0xC0), Shader.TileMode.CLAMP));

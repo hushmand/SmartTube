@@ -304,9 +304,10 @@ public final class Video {
      * Channel and date only. The items between them (views, handle etc) are skipped.
      */
     public String getShortInfo() {
-        String info = Helpers.toString(getSecondTitle());
-        String author = getAuthor();
+        return createShortInfo(getAuthor(), Helpers.toString(getSecondTitle()));
+    }
 
+    static String createShortInfo(String author, String info) {
         if (author == null || info == null) {
             return author != null ? author : info;
         }

@@ -105,6 +105,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         mNavigationRail = new NavigationRailView(root.getContext());
         mNavigationRail.setVisibility(View.GONE);
         ((ViewGroup) root).addView(mNavigationRail, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+        setupNavigationRail(root);
 
         return root;
     }
@@ -114,7 +115,6 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         super.onActivityCreated(savedInstanceState);
 
         setupEventListeners();
-        setupNavigationRail();
 
         prepareEntranceTransition();
 
@@ -164,15 +164,11 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     /**
      * Show icons only when the sidebar is collapsed (moved out of the screen)
      */
-    private void setupNavigationRail() {
-        View headers = getHeadersSupportFragment().getView();
-
-        if (headers == null) {
-            return;
-        }
-
-        headers.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            boolean isCollapsed = ((MarginLayoutParams) v.getLayoutParams()).getMarginStart() < 0;
+    private void setupNavigationRail(View root) {
+        // The headers view itself isn't created yet
+        root.findViewById(R.id.browse_headers_dock).addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            View headers = getHeadersSupportFragment() != null ? getHeadersSupportFragment().getView() : null;
+            boolean isCollapsed = headers != null && ((MarginLayoutParams) headers.getLayoutParams()).getMarginStart() < 0;
 
             if (mNavigationRail != null && isCollapsed != (mNavigationRail.getVisibility() == View.VISIBLE)) {
                 mHandler.post(() -> { // can't change the layout during the layout pass

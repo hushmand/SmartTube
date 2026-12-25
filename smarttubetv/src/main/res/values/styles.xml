@@ -28,6 +28,18 @@
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/lb_details_description_color</item>
         <item name="android:textSize">@dimen/lb_details_description_title_text_size</item>
+        <!-- Readable on top of a bright video -->
+        <item name="android:shadowColor">@color/black</item>
+        <item name="android:shadowRadius">6</item>
+        <item name="android:shadowDy">1</item>
+    </style>
+    <style name="TextAppearance.Leanback.DetailsDescriptionSubtitle">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/lb_details_description_color</item>
+        <item name="android:textSize">@dimen/lb_details_description_subtitle_text_size</item>
+        <item name="android:shadowColor">@color/black</item>
+        <item name="android:shadowRadius">6</item>
+        <item name="android:shadowDy">1</item>
     </style>
 
     <!-- Increase spacing between items in GridView -->

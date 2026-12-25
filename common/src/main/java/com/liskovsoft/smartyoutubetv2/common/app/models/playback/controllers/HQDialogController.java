@@ -47,6 +47,7 @@ public class HQDialogController extends BasePlayerController {
         fitVideoIntoDialog();
 
         addQualityCategories();
+        addSpeedCategory();
         addAudioLanguage();
         addPresetsCategory();
         addVideoZoomCategory();
@@ -120,6 +121,13 @@ public class HQDialogController extends BasePlayerController {
         } else {
             getPlayerData().setFormat(formatItem);
         }
+    }
+
+    private void addSpeedCategory() {
+        if (getPlayer() == null) {
+            return;
+        }
+        addCategoryInt(AppDialogUtil.createSpeedListCategory(getContext(), getPlayer()));
     }
 
     private void addVideoBufferCategory() {

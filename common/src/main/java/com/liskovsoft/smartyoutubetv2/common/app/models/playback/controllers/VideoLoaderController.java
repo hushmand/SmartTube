@@ -28,9 +28,12 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import io.reactivex.disposables.Disposable;
 
+import java.util.List;
+
 public class VideoLoaderController extends BasePlayerController {
     private static final String TAG = VideoLoaderController.class.getSimpleName();
     private static final int MIN_SHUFFLE_SIZE = 30;
+    private static final long SHORTS_DURATION_MAX_MS = 3 * 60 * 1_000;
     private final Playlist mPlaylist;
     private Video mPendingVideo;
     private SuggestionsController mSuggestionsController;
@@ -159,6 +162,8 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (next != null) {
             openVideoInt(next);
+        } else if (mSuggestionsController.isShortsFeed()) {
+            mSuggestionsController.playNextShortWhenLoaded();
         } else {
             waitMetadataSync(getVideo(), true);
         }
@@ -276,6 +281,11 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         getVideo().sync(formatInfo);
+
+        if (!getVideo().isShorts && !isEmbedPlayer() && isShorts(formatInfo)) {
+            getVideo().isShorts = true;
+            player.setVideo(getVideo()); // switch to the Shorts player
+        }
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo);
@@ -592,10 +602,26 @@ public class VideoLoaderController extends BasePlayerController {
         Video video = getVideo();
         if (video != null && video.finishOnEnded) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
-        } else if (video != null && video.belongsToShortsGroup() && getPlayerTweaksData().isLoopShortsEnabled()) {
-            playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
+        } else if (video != null && video.isShorts) {
+            playbackMode = PlayerConstants.PLAYBACK_MODE_ALL;
         }
         return playbackMode;
+    }
+
+    /**
+     * The links and some lists don't tell that the video is a short
+     */
+    private static boolean isShorts(MediaItemFormatInfo formatInfo) {
+        List<MediaFormat> formats = formatInfo.getAdaptiveFormats();
+
+        if (formatInfo.isLive() || formats == null || formats.isEmpty()) {
+            return false;
+        }
+
+        MediaFormat format = formats.get(0);
+        long durationMs = formatInfo.getMediaDurationMs();
+
+        return format.getWidth() > 0 && format.getWidth() < format.getHeight() && durationMs > 0 && durationMs <= SHORTS_DURATION_MAX_MS;
     }
 
     /**

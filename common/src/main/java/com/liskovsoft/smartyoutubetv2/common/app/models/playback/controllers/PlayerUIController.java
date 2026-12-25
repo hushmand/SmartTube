@@ -11,7 +11,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.mediaserviceinterfaces.data.NotificationState;
-import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -43,7 +42,6 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import io.reactivex.Observable;
-import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,8 +52,6 @@ public class PlayerUIController extends BasePlayerController {
     private final Handler mHandler;
     private final MediaItemService mMediaItemService;
     private SuggestionsController mSuggestionsController;
-    private List<PlaylistInfo> mPlaylistInfos;
-    private FormatItem mAudioFormat = FormatItem.AUDIO_HQ_MP4A;
     private boolean mEngineReady;
     private boolean mDebugViewEnabled;
     private boolean mIsMetadataLoaded;
@@ -83,7 +79,6 @@ public class PlayerUIController extends BasePlayerController {
         }
     };
     private final Runnable mSetSubtitleButtonState = this::setSubtitleButtonState;
-    private final Runnable mSetPlaylistAddButtonState = this::setPlaylistAddButtonState;
 
     public PlayerUIController() {
         mHandler = new Handler(Looper.getMainLooper());
@@ -247,18 +242,6 @@ public class PlayerUIController extends BasePlayerController {
         settingsPresenter.showDialog(subtitlesOrigCategoryTitle, mSetSubtitleButtonState);
     }
 
-    private void onPlaylistAddClicked() {
-        fitVideoIntoDialog();
-
-        if (mPlaylistInfos == null) {
-            AppDialogUtil.showAddToPlaylistDialog(getContext(), getVideo(),
-                    null);
-        } else {
-            AppDialogUtil.showAddToPlaylistDialog(getContext(), getVideo(),
-                    null, mPlaylistInfos, mSetPlaylistAddButtonState);
-        }
-    }
-
     private void onDebugInfoClicked(int buttonState) {
         if (getPlayer() == null) {
             return;
@@ -299,7 +282,6 @@ public class PlayerUIController extends BasePlayerController {
         }
 
         getPlayer().updateEndingTime();
-        applySoundOffButtonState();
     }
 
     @Override
@@ -326,7 +308,6 @@ public class PlayerUIController extends BasePlayerController {
 
         // Maybe dialog just closed. Reset timeout just in case.
         enableUiAutoHideTimeout();
-        applySoundOffButtonState();
     }
 
     @Override
@@ -348,7 +329,6 @@ public class PlayerUIController extends BasePlayerController {
         getPlayer().setButtonState(R.id.action_thumbs_up, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_thumbs_down, PlayerUI.BUTTON_OFF);
         getPlayer().setChannelIcon(null);
-        getPlayer().setButtonState(R.id.action_playlist_add, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.lb_control_closed_captioning, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_video_speed, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_chat, PlayerUI.BUTTON_OFF);
@@ -378,7 +358,6 @@ public class PlayerUIController extends BasePlayerController {
         if (getPlayerTweaksData().isRealChannelIconEnabled()) {
             getPlayer().setChannelIcon(metadata.getAuthorImageUrl());
         }
-        setPlaylistAddButtonStateCached();
         setSubtitleButtonState();
         getPlayer().setButtonState(R.id.action_rotate, getPlayerData().getRotationAngle() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
         getPlayer().setButtonState(R.id.action_subscribe, metadata.isSubscribed() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
@@ -589,8 +568,6 @@ public class PlayerUIController extends BasePlayerController {
             applyScreenOffTimeout(buttonState);
         } else if (buttonId == R.id.action_subscribe) {
             onSubscribe(buttonState);
-        } else if (buttonId == R.id.action_sound_off) {
-            applySoundOff(buttonState);
         } else if (buttonId == R.id.action_afr) {
             applyAfr(buttonState);
         } else if (buttonId == R.id.action_repeat) {
@@ -613,8 +590,6 @@ public class PlayerUIController extends BasePlayerController {
             onSearchClicked();
         } else if (buttonId == R.id.action_video_stats) {
             onDebugInfoClicked(buttonState);
-        } else if (buttonId == R.id.action_playlist_add) {
-            onPlaylistAddClicked();
         } else if (buttonId == R.id.lb_control_closed_captioning) {
             onSubtitleClicked(buttonState);
         } else if (buttonId == R.id.action_thumbs_down) {
@@ -630,8 +605,6 @@ public class PlayerUIController extends BasePlayerController {
             showScreenOffDialog();
         } else if (buttonId == R.id.action_subscribe || buttonId == R.id.action_channel) {
             showNotificationsDialog();
-        } else if (buttonId == R.id.action_sound_off) {
-            showSoundOffDialog();
         } else if (buttonId == R.id.action_afr) {
             AutoFrameRateSettingsPresenter.instance(getContext()).show(() -> applyAfr(getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON));
         } else if (buttonId == R.id.action_repeat) {
@@ -790,8 +763,7 @@ public class PlayerUIController extends BasePlayerController {
 
     private boolean handleLeftRightSkip(int keyCode) {
         if (getPlayer() == null || getPlayer().isOverlayShown() || getVideo() == null ||
-                (getVideo().belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled() ||
-                (!getVideo().belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled()))) {
+                !getPlayerTweaksData().isQuickSkipVideosEnabled()) {
             return false;
         }
 
@@ -810,8 +782,7 @@ public class PlayerUIController extends BasePlayerController {
 
     private boolean handleUpDownSkip(int keyCode) {
         if (getPlayer() == null || getPlayer().isOverlayShown() || getVideo() == null
-                || (getVideo().belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled()
-                    || (!getVideo().belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosAltEnabled()))) {
+                || !getPlayerTweaksData().isQuickSkipVideosAltEnabled()) {
             return false;
         }
 
@@ -830,7 +801,7 @@ public class PlayerUIController extends BasePlayerController {
 
     private boolean handleUpSkip(int keyCode) {
         if (getPlayer() == null || getPlayer().isOverlayShown() || getVideo() == null
-                || getVideo().belongsToShortsGroup() || !getPlayerTweaksData().isQuickSkipChaptersEnabled()) {
+                || !getPlayerTweaksData().isQuickSkipChaptersEnabled()) {
             return false;
         }
 
@@ -844,40 +815,6 @@ public class PlayerUIController extends BasePlayerController {
 
     private interface MediaItemObservable {
         Observable<Void> call(MediaItem item);
-    }
-
-    private void setPlaylistAddButtonStateCached() {
-        if (getVideo() == null) {
-            return;
-        }
-
-        String videoId = getVideo().videoId;
-        mPlaylistInfos = null;
-        Disposable playlistsInfoAction =
-                YouTubeServiceManager.instance().getMediaItemService().getPlaylistsInfoObserve(videoId)
-                        .subscribe(
-                                videoPlaylistInfos -> {
-                                    mPlaylistInfos = videoPlaylistInfos;
-                                    setPlaylistAddButtonState();
-                                },
-                                error -> Log.e(TAG, "Add to recent playlist error: %s", error.getMessage())
-                        );
-    }
-
-    private void setPlaylistAddButtonState() {
-        if (mPlaylistInfos == null || getPlayer() == null) {
-            return;
-        }
-
-        boolean isSelected = false;
-        for (PlaylistInfo playlistInfo : mPlaylistInfos) {
-            if (playlistInfo.isSelected()) {
-                isSelected = true;
-                break;
-            }
-        }
-
-        getPlayer().setButtonState(R.id.action_playlist_add, isSelected ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private void setSubtitleButtonState() {
@@ -1033,30 +970,6 @@ public class PlayerUIController extends BasePlayerController {
         getPlayer().setButtonState(R.id.action_subscribe, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
-    private void applySoundOff(int buttonState) {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        if (buttonState == PlayerUI.BUTTON_OFF) {
-            mAudioFormat = getPlayer().getAudioFormat();
-            getPlayer().setFormat(FormatItem.NO_AUDIO);
-            getPlayerData().setFormat(FormatItem.NO_AUDIO);
-        } else {
-            getPlayer().setFormat(mAudioFormat);
-            getPlayerData().setFormat(mAudioFormat);
-        }
-
-        getPlayer().setButtonState(R.id.action_sound_off, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-    }
-
-    private void applySoundOffButtonState() {
-        if (getPlayer() != null && getPlayer().getAudioFormat() != null) {
-            getPlayer().setButtonState(R.id.action_sound_off,
-                    (getPlayer().getAudioFormat().isDefault() || getPlayerData().getPlayerVolume() == 0) ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-        }
-    }
-
     private void applyAfr(int buttonState) {
         if (getPlayer() == null) {
             return;
@@ -1163,22 +1076,6 @@ public class PlayerUIController extends BasePlayerController {
         settingsPresenter.appendRadioCategory(dimmingCategory.title, dimmingCategory.options);
         settingsPresenter.appendRadioCategory(category.title, category.options);
         settingsPresenter.showDialog(getContext().getString(R.string.screen_dimming));
-    }
-
-    private void showSoundOffDialog() {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
-        OptionCategory audioVolumeCategory = AppDialogUtil.createAudioVolumeCategory(getContext(), () -> {
-            applySoundOff(getPlayerData().getPlayerVolume() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
-            getPlayer().setVolume(getPlayerData().getPlayerVolume());
-        });
-        OptionCategory pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(getContext());
-        settingsPresenter.appendCategory(audioVolumeCategory);
-        settingsPresenter.appendCategory(pitchEffectCategory);
-        settingsPresenter.showDialog(getContext().getString(R.string.player_volume));
     }
 
     private void openChannel() {

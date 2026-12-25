@@ -44,6 +44,7 @@ import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
+import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
 import com.google.android.exoplayer2.util.Util;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -80,6 +81,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.Playb
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.SeekModePlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragmentGlueHost;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.BackboneQueueNavigator;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.ShortsOverlayView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue.OnActionClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSeekDataProvider;
@@ -125,6 +127,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private Boolean mIsControlsShownPreviously;
     private Video mPendingFocus;
     private String mSelectedVideoId;
+    private ShortsOverlayView mShortsOverlay;
+    private boolean mIsShortsMode;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -171,6 +175,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
         ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
+
+        mShortsOverlay = root.findViewById(R.id.shorts_overlay);
+        mShortsOverlay.init(this, mPlaybackPresenter);
 
         return root;
     }
@@ -253,8 +260,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, false); // Disable focus in PIP
     }
 
-    public void onDispatchKeyEvent(KeyEvent event) {
-        // NOP
+    /**
+     * @return true if the event is handled
+     */
+    public boolean onDispatchKeyEvent(KeyEvent event) {
+        return mIsShortsMode && mShortsOverlay.isShown() && mShortsOverlay.handleKey(event);
     }
 
     public void onDispatchTouchEvent(MotionEvent event) {
@@ -844,10 +854,34 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
             mPlayerGlue.setVideo(video);
         }
+
+        if (mShortsOverlay != null && video != null) {
+            setShortsMode(video.isShorts);
+            mShortsOverlay.setVideo(video);
+        }
+    }
+
+    /**
+     * The Shorts have their own player ui
+     */
+    private void setShortsMode(boolean enable) {
+        if (mIsShortsMode == enable) {
+            return;
+        }
+
+        hideControlsOverlay(true);
+        mIsShortsMode = enable;
+        mShortsOverlay.show(enable && !isInPIPMode());
+        setResizeMode(getPlayerData().getResizeMode());
+        setZoomPercents(getPlayerData().getZoomPercents());
     }
 
     @Override
     public void showBackground(String url) {
+        if (mIsShortsMode && url != null) {
+            return; // the wide poster makes the Shorts ui unreadable, keep the color set by resetPlayerState
+        }
+
         mBackgroundManager.showBackground(url);
     }
 
@@ -898,6 +932,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setTitle(String title) {
         mPlayerGlue.setTitle(title);
+        mShortsOverlay.setTitle(title);
     }
 
     @Override
@@ -1137,12 +1172,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void setResizeMode(int mode) {
-        setResize(mode);
+        setResize(mIsShortsMode ? AspectRatioFrameLayout.RESIZE_MODE_FIT : mode);
     }
 
     @Override
     public void setZoomPercents(int percents) {
-        setZoom(percents);
+        setZoom(mIsShortsMode ? -1 : percents);
     }
 
     @Override
@@ -1234,6 +1269,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void showControlsOverlay(boolean runAnimation) {
+        if (mIsShortsMode) {
+            return;
+        }
+
         super.showControlsOverlay(mIsUIAnimationsEnabled);
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
@@ -1331,12 +1370,20 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayerGlue != null) {
             mPlayerGlue.setButtonState(buttonId, buttonState);
         }
+
+        if (mShortsOverlay != null) {
+            mShortsOverlay.setButtonState(buttonId, buttonState);
+        }
     }
 
     @Override
     public void setChannelIcon(String iconUrl) {
         if (mPlayerGlue != null) {
             mPlayerGlue.setChannelIcon(iconUrl);
+        }
+
+        if (mShortsOverlay != null) {
+            mShortsOverlay.setAuthorIcon(iconUrl);
         }
     }
 
@@ -1643,6 +1690,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             if (liveChat != null) {
                 liveChat.setVisibility(show ? View.VISIBLE : View.GONE);
             }
+
+            mShortsOverlay.show(show && mIsShortsMode);
         }
     }
 

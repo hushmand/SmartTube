@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 
 import org.junit.After;
@@ -14,8 +15,10 @@ import org.robolectric.annotation.Config;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -44,6 +47,25 @@ public class SuggestionsControllerTest {
         field.set(controller, video("section", null));
 
         assertEquals("mixNext", controller.getNext().videoId);
+    }
+
+    @Test
+    public void shortsSkipRegularVideosAndStopAtTheEdges() {
+        Video first = video("first", null);
+        Video second = video("second", null);
+        first.isShorts = true;
+        second.isShorts = true;
+        VideoGroup group = VideoGroup.from(Arrays.asList(first, video("regular", null), second));
+        first.setGroup(group);
+        second.setGroup(group);
+
+        TestController controller = new TestController(first);
+        assertEquals("second", controller.getNext().videoId);
+        assertNull(controller.getPrevious());
+
+        controller = new TestController(second);
+        assertEquals("first", controller.getPrevious().videoId);
+        assertNull(controller.getNext());
     }
 
     private static Video video(String videoId, String playlistId) {

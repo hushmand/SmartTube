@@ -336,20 +336,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerData.setOKButtonBehavior(option.isSelected() ? PlayerData.OK_TOGGLE_SPEED : PlayerData.OK_ONLY_UI),
                 mPlayerData.getOKButtonBehavior() == PlayerData.OK_TOGGLE_SPEED));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip_alt),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipShortsAltEnabled(option.isSelected());
-                    mGeneralData.setDpadUpDownAction(GeneralData.ACTION_UNDEFINED);
-                },
-                mPlayerTweaksData.isQuickSkipShortsAltEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipShortsEnabled(option.isSelected());
-                    mGeneralData.resetDpadLeftRightSettings();
-                },
-                mPlayerTweaksData.isQuickSkipShortsEnabled()));
-
         options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos_alt),
                 option -> {
                     mPlayerTweaksData.setQuickSkipVideosAltEnabled(option.isSelected());
@@ -744,7 +730,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                     PlayerTweaksData.PLAYER_BUTTON_DISLIKE | PlayerTweaksData.PLAYER_BUTTON_LIKE | PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING |
                     PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL | PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE | PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL |
                     PlayerTweaksData.PLAYER_BUTTON_PIP | PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED | PlayerTweaksData.PLAYER_BUTTON_SUBTITLES |
-                    PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM | PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST;
+                    PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM;
         long menuItems = MainUIData.MENU_ITEM_SHOW_QUEUE | MainUIData.MENU_ITEM_ADD_TO_QUEUE | MainUIData.MENU_ITEM_PLAY_NEXT |
                     MainUIData.MENU_ITEM_SELECT_ACCOUNT | MainUIData.MENU_ITEM_STREAM_REMINDER | MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST;
 

@@ -5,7 +5,6 @@
     <item name="action_subscribe" type="id"/>
     <item name="action_channel" type="id"/>
     <item name="action_video_zoom" type="id"/>
-    <item name="action_playlist_add" type="id"/>
     <item name="action_video_stats" type="id"/>
     <item name="action_video_speed" type="id"/>
     <item name="action_repeat" type="id"/>
@@ -13,7 +12,6 @@
     <item name="action_pip" type="id"/>
     <item name="action_info" type="id"/>
     <item name="action_share" type="id"/>
-    <item name="action_sound_off" type="id"/>
     <item name="action_chat" type="id"/>
     <item name="action_playback_queue" type="id"/>
     <item name="action_seek_interval" type="id"/>

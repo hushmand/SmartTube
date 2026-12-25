@@ -57,8 +57,11 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (mPlaybackFragment != null) {
-            mPlaybackFragment.onDispatchKeyEvent(event);
+        if (mPlaybackFragment != null && mPlaybackFragment.onDispatchKeyEvent(event)) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                getScreensaverManager().enable(); // user activity, see MotherActivity
+            }
+            return true;
         }
 
         return super.dispatchKeyEvent(event);

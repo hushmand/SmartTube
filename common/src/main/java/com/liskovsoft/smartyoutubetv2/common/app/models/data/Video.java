@@ -188,6 +188,7 @@ public final class Video {
         video.reloadPageKey = item.getReloadPageKey();
         video.isLive = item.isLive;
         video.isUpcoming = item.isUpcoming;
+        video.isShorts = item.isShorts;
         video.clickTrackingParams = item.clickTrackingParams;
         video.mediaItem = item.mediaItem;
         video.group = item.group;
@@ -693,10 +694,6 @@ public final class Video {
         return belongsToGroup(MediaGroup.TYPE_SHORTS);
     }
 
-    public boolean belongsToShortsGroup() {
-        return isShorts && (belongsToShorts() || belongsToHome());
-    }
-
     public boolean belongsToSearch() {
         return belongsToGroup(MediaGroup.TYPE_SEARCH);
     }
@@ -858,6 +855,7 @@ public final class Video {
         video.bgImageUrl = bgImageUrl;
         video.isLive = isLive;
         video.isUpcoming = isUpcoming;
+        video.isShorts = isShorts;
         video.nextMediaItem = nextMediaItem;
         video.shuffleMediaItem = shuffleMediaItem;
         video.durationMs = durationMs;

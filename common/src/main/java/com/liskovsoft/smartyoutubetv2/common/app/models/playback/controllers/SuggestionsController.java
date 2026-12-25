@@ -50,6 +50,11 @@ public class SuggestionsController extends BasePlayerController {
     private final Runnable mChapterHandler = this::startChapterNotificationServiceIfNeededInt;
     private static final int MAX_PLAYLIST_CONTINUATIONS = 20;
     private static final int CHAPTER_NOTIFICATION_Id = 565;
+    private static final int SHORTS_PRELOAD_NUM = 3;
+    private final List<Video> mShorts = new ArrayList<>(); // independent from the browse rows
+    private MediaGroup mShortsGroup; // the last loaded page
+    private Disposable mShortsAction;
+    private boolean mIsNextShortPending;
 
     private interface OnVideoGroup {
         void onVideoGroup(VideoGroup group);
@@ -71,6 +76,10 @@ public class SuggestionsController extends BasePlayerController {
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions();
+        mIsNextShortPending = false;
+        if (!Helpers.containsIf(mShorts, item -> item == video)) { // not switched by the Shorts player
+            clearShorts();
+        }
         //mCurrentGroup = video.getGroup(); // disable garbage collected
         //appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
@@ -81,6 +90,10 @@ public class SuggestionsController extends BasePlayerController {
     @Override
     public void onVideoLoaded(Video item) {
         loadSuggestions(item);
+
+        if (isShortsFeed() && getShort(SHORTS_PRELOAD_NUM) == null) {
+            loadMoreShorts();
+        }
     }
 
     // Could make negative impact on the video load time.
@@ -97,6 +110,7 @@ public class SuggestionsController extends BasePlayerController {
     @Override
     public void onFinish() {
         disposeActions();
+        clearShorts();
     }
 
     @Override
@@ -289,6 +303,10 @@ public class SuggestionsController extends BasePlayerController {
             return null;
         }
 
+        if (isShortsFeed()) {
+            return getShort(1);
+        }
+
         Video result = null;
         Video next = Playlist.instance().getNext();
 
@@ -311,6 +329,10 @@ public class SuggestionsController extends BasePlayerController {
     public Video getPrevious() {
         if (getPlayer() == null || getVideo() == null) {
             return null;
+        }
+
+        if (isShortsFeed()) {
+            return getShort(-1);
         }
 
         Video result = getPreviousFromGroup(getVideo());
@@ -350,6 +372,135 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         return result;
+    }
+
+    /**
+     * The Shorts player goes through the Shorts of the list the video is opened from, then through the Shorts feed.<br/>
+     * The user queue and the playlists keep their own order.
+     */
+    public boolean isShortsFeed() {
+        Video video = getVideo();
+
+        return video != null && video.isShorts && !video.isRemote && !video.hasPlaylist() && !Playlist.instance().hasNext();
+    }
+
+    /**
+     * The next short isn't loaded yet. Play it as soon as possible.
+     */
+    public void playNextShortWhenLoaded() {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        mIsNextShortPending = true;
+        getPlayer().showProgressBar(true);
+        loadMoreShorts();
+    }
+
+    private Video getShort(int offset) {
+        Video current = getVideo();
+        int index = indexOfShort(current);
+
+        if (index == -1) {
+            clearShorts();
+            VideoGroup group = current.getGroup();
+
+            if (group != null) {
+                addShorts(group);
+                index = indexOfShort(current);
+            }
+
+            if (index != -1) {
+                mShorts.set(index, current); // could be a clone
+                mShortsGroup = group.getMediaGroup();
+            } else { // opened by a link
+                mShorts.clear();
+                mShorts.add(current);
+                index = 0;
+            }
+        }
+
+        int target = index + offset;
+
+        return target >= 0 && target < mShorts.size() ? mShorts.get(target) : null;
+    }
+
+    /**
+     * Compare by the id. Other fields are changed by the metadata.
+     */
+    private int indexOfShort(Video video) {
+        for (int i = 0; i < mShorts.size(); i++) {
+            if (Helpers.equals(mShorts.get(i).videoId, video.videoId)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private void addShorts(VideoGroup group) {
+        for (Video item : group.getVideos()) {
+            if (item.isShorts && item.hasVideo() && !item.hasPlaylist() && !item.isUpcoming && indexOfShort(item) == -1) {
+                mShorts.add(item);
+            }
+        }
+    }
+
+    private void clearShorts() {
+        RxHelper.disposeActions(mShortsAction);
+        mShorts.clear();
+        mShortsGroup = null;
+    }
+
+    private void loadMoreShorts() {
+        if (RxHelper.isAnyActionRunning(mShortsAction)) {
+            return;
+        }
+
+        boolean hasNextPage = mShortsGroup != null && mShortsGroup.getNextPageKey() != null;
+
+        // Only the opened list is allowed for the child
+        if (!hasNextPage && GeneralData.instance(getContext()).isChildModeEnabled()) {
+            onShortsLoaded();
+            return;
+        }
+
+        int size = mShorts.size();
+        Runnable onDone = () -> {
+            if (hasNextPage && mShorts.size() == size) { // the list is over, continue with the feed
+                mShortsGroup = null;
+                loadMoreShorts();
+            } else {
+                onShortsLoaded();
+            }
+        };
+
+        mShortsAction = (hasNextPage ? mContentService.continueGroupObserve(mShortsGroup) : mContentService.getShortsObserve())
+                .subscribe(
+                        mediaGroup -> {
+                            mShortsGroup = mediaGroup;
+                            addShorts(VideoGroup.from(mediaGroup));
+                        },
+                        error -> {
+                            Log.e(TAG, "loadMoreShorts error: %s", error.getMessage());
+                            onDone.run();
+                        },
+                        onDone::run
+                );
+    }
+
+    private void onShortsLoaded() {
+        if (!mIsNextShortPending || getPlayer() == null) {
+            return;
+        }
+
+        mIsNextShortPending = false;
+
+        if (getNext() != null) {
+            getController(VideoLoaderController.class).loadNext();
+        } else {
+            getPlayer().showProgressBar(false);
+        }
     }
 
     private void clearSuggestionsIfNeeded(Video video) {
@@ -580,7 +731,7 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
-        if (!video.isSectionPlaylistEnabled(getContext())) {
+        if (!video.isSectionPlaylistEnabled(getContext()) || isShortsFeed()) {
             // Important fix. Gives priority to playlist or suggestion.
             mNextSectionVideo = null;
             return;

@@ -118,4 +118,9 @@
             android:transitionGroup="true"
             android:layout_height="match_parent"
             android:layout_width="match_parent"/>
+
+    <com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.ShortsOverlayView
+            android:id="@+id/shorts_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
 </FrameLayout>

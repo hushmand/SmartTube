@@ -757,7 +757,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsScreenOffTimeoutEnabled = Helpers.parseBoolean(split, 32, false);
         mScreenOffTimeoutSec = Helpers.parseInt(split, 33, 0);
         mIsUIAnimationsEnabled = Helpers.parseBoolean(split, 34, false);
-        mIsLikesCounterEnabled = Helpers.parseBoolean(split, 35, true);
+        mIsLikesCounterEnabled = Helpers.parseBoolean(split, 35, false);
         mIsChapterNotificationEnabled = Helpers.parseBoolean(split, 36, false);
         mScreenOffDimmingPercents = Helpers.parseInt(split, 37, 100);
         mIsBootScreenOffEnabled = Helpers.parseBoolean(split, 38, false);

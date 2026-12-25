@@ -2,13 +2,17 @@ mkdir -p out; P=org.smarttube.beta
 A=$P/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity
 key(){ for k in "$@"; do adb shell input keyevent "KEYCODE_$k"; sleep 1; done; }
 shot(){ sleep 1; adb exec-out screencap -p > "out/$1.png"; }
+# Speed: 40 quick moves between the cards, before and after the redesign
+perf(){ for n in 1 2 3; do adb shell dumpsys gfxinfo $P reset >/dev/null; adb shell 'for i in 1 2 3 4 5 6 7 8 9 10; do input keyevent 22; done; for i in 1 2 3 4 5 6 7 8 9; do input keyevent 21; done'; sleep 2; adb shell dumpsys gfxinfo $P | grep -E "Total frames|Janky frames:|percentile" | grep -v gpu | sed "s/^/$1 $n /" >> out/perf.txt; done; }
+adb install -r "$RUNNER_TEMP/base.apk"; adb shell am start -n $A; sleep 30; adb shell input keyevent 22; adb shell input keyevent 21; sleep 3; perf old; shot 00-old-home
+adb uninstall $P
 adb install -r smarttubetv/build/outputs/apk/stbeta/debug/*_x86.apk
 adb logcat -c
-adb shell am start -n $A; sleep 25; shot 01-home
+adb shell am start -n $A; sleep 30; shot 01-home
+perf new; shot 01a-after-perf
 key DPAD_RIGHT DPAD_RIGHT; sleep 2; shot 01b-home-right
 key DPAD_DOWN; sleep 3; shot 01c-home-row2
 for i in $(seq 12); do adb shell input keyevent KEYCODE_DPAD_RIGHT; done; sleep 3; shot 01d-home-fast
-adb shell dumpsys gfxinfo $P > out/gfxinfo.txt
 key DPAD_UP; sleep 2; shot 01e-home-up
 for i in $(seq 20); do adb shell input keyevent KEYCODE_DPAD_LEFT; done; sleep 3; shot 02-sidebar
 key DPAD_DOWN; sleep 6; shot 02b-section2

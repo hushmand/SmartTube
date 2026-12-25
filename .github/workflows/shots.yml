@@ -10,16 +10,18 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-        with: { submodules: recursive }
+        with: { submodules: recursive, fetch-depth: 0 }
       - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
         with: { java-version: '17', distribution: temurin, cache: gradle }
       - name: Build
         run: |
           keytool -genkeypair -keystore key.jks -storetype PKCS12 -storepass android1 -alias a -keyalg RSA -keysize 2048 -validity 100 -dname "CN=t"
           printf 'storePassword=android1\nkeyAlias=a\nkeyPassword=android1\nstoreFile=%s\n' "$PWD/key.jks" > keystore.properties
-          chmod +x gradlew && ./gradlew assembleStbetaDebug
+          chmod +x gradlew
+          git checkout -qf e39b497e && chmod +x gradlew && ./gradlew assembleStbetaDebug
+          cp smarttubetv/build/outputs/apk/stbeta/debug/*_x86.apk "$RUNNER_TEMP/base.apk"
+          git checkout -qf "$GITHUB_SHA" && chmod +x gradlew && ./gradlew assembleStbetaDebug
       - name: Unit test
-        continue-on-error: true
         run: ./gradlew :common:testStbetaDebugUnitTest --tests '*VideoShortInfoTest'
       - name: Enable KVM
         run: |

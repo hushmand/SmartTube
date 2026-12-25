@@ -3,37 +3,63 @@
     <!-- Default, same as xhdpi -->
     <!-- 320dpi, Amazon Fire TV Stick -->
 
-    <dimen name="card_width">200dp</dimen>
+    <dimen name="card_width">196dp</dimen>
     <dimen name="card_height">110dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
-    <dimen name="card_badge_text_size">12sp</dimen>
+    <dimen name="card_badge_text_size">11sp</dimen>
 
-    <!-- Immersive list: space for the row header, then card height + paddings -->
-    <dimen name="immersive_row_align_top">36dp</dimen>
-    <dimen name="immersive_row_extra_height">76dp</dimen>
-    <!-- Collapsed sidebar. Shouldn't reach the zoomed first card (starts at 56dp). -->
-    <dimen name="navigation_rail_width">46dp</dimen>
-    <dimen name="navigation_rail_icon_size">34dp</dimen>
+    <!-- Sidebar: icons only when collapsed -->
+    <dimen name="sidebar_margin_start">16dp</dimen>
+    <dimen name="sidebar_item_height">32dp</dimen>
+    <dimen name="sidebar_icon_size">15dp</dimen>
+    <dimen name="sidebar_avatar_size">22dp</dimen>
+    <!-- 9dp + icon + 9dp -->
+    <dimen name="sidebar_button_width">33dp</dimen>
+    <dimen name="sidebar_padding_bottom">22dp</dimen>
+    <dimen name="sidebar_scrim_width">410dp</dimen>
+    <!-- The page moves aside when the sidebar is expanded -->
+    <dimen name="sidebar_content_shift">28dp</dimen>
+    <dimen name="page_padding_start">76dp</dimen>
+    <dimen name="page_padding_end">44dp</dimen>
+    <!-- Page paddings without card_focus_inset -->
+    <dimen name="page_card_padding_start">70.5dp</dimen>
+    <dimen name="page_card_padding_end">38.5dp</dimen>
+    <!-- Page title and the grid below it -->
+    <dimen name="page_grid_gap">20dp</dimen>
+    <dimen name="page_title_margin_top">60dp</dimen>
+    <dimen name="page_grid_padding_top">116.5dp</dimen>
+    <dimen name="clock_text_size">14sp</dimen>
 
-    <dimen name="shorts_card_width">120dp</dimen>
-    <dimen name="shorts_card_height">200dp</dimen>
+    <!-- Home page: hero (big or compact) and three rows -->
+    <dimen name="home_rows_fade_width">68dp</dimen>
+    <dimen name="home_card_width">160dp</dimen>
+    <dimen name="home_card_height">90dp</dimen>
+    <dimen name="home_card_spacing">2dp</dimen>
+    <dimen name="home_row_header_height">19.5dp</dimen>
+    <dimen name="home_row_padding_bottom">13.5dp</dimen>
+    <dimen name="home_hero_bottom">237dp</dimen>
+    <dimen name="home_compact_hero_bottom">81dp</dimen>
+    <!-- Top of the first row -->
+    <dimen name="home_rows_top">250dp</dimen>
+    <dimen name="home_compact_rows_top">93dp</dimen>
+
+    <!-- Space around the thumbnail for the focus ring: 2.5dp line + 3dp gap -->
+    <dimen name="card_focus_inset">5.5dp</dimen>
+
+    <dimen name="shorts_card_width">125dp</dimen>
+    <dimen name="shorts_card_height">194dp</dimen>
 
     <dimen name="tiny_card_width">150dp</dimen>
     <dimen name="tiny_card_height">25dp</dimen>
 
-    <dimen name="channel_card_width">200dp</dimen>
-    <dimen name="channel_card_height">30dp</dimen>
+    <dimen name="channel_card_width">196dp</dimen>
+    <dimen name="channel_card_height">40dp</dimen>
     <dimen name="channel_card_text_width">140dp</dimen>
 
-    <dimen name="settings_image_size">70dp</dimen>
-    <!-- Old value: 15dp -->
-    <dimen name="settings_image_padding">25dp</dimen>
     <!-- Old value: 100dp -->
     <dimen name="settings_card_width">128dp</dimen>
-    <dimen name="settings_card_height">100dp</dimen>
+    <dimen name="settings_card_height">52dp</dimen>
 
-    <dimen name="pip_title_max_width">370dp</dimen>
-    <dimen name="pip_title_size">24sp</dimen>
     <dimen name="browse_global_time_size">30sp</dimen>
 
     <!-- Card view default size -->
@@ -42,12 +68,8 @@
     <dimen name="lb_basic_card_content_text_size">12sp</dimen>
     -->
 
-    <!-- Search items left margin (except first one). Original value: 70dp -->
-    <!-- Problems here: external search dialog won't overlap correctly -->
-    <!--<dimen name="lb_search_bar_items_margin_start">20dp</dimen>-->
-
     <!-- Margin for items from the right side of search field. -->
-    <dimen name="search_bar_right_items_margin">20dp</dimen>
+    <dimen name="search_bar_right_items_margin">14dp</dimen>
 
     <!-- Margin for items from the right side of search field. -->
     <dimen name="search_bar_global_time_margin">120dp</dimen>
@@ -56,36 +78,85 @@
     <!-- Old value: 167dp -->
     <dimen name="lb_browse_rows_margin_top">130dp</dimen>
 
-    <!-- Increase this value to hide left strip from Browse fragment (when headers collapsed) -->
+    <!-- Zero: collapsed headers stay on the screen as an icon rail -->
     <!-- Old value: 238dp -->
-    <dimen name="lb_browse_rows_margin_start">265dp</dimen>
+    <dimen name="lb_browse_rows_margin_start">0dp</dimen>
 
-    <!-- Make search bar more compact so more buttons could be added after it. -->
-    <dimen name="lb_search_bar_items_width">600dp</dimen>
+    <!-- Loading indicator -->
+    <dimen name="loading_size">64dp</dimen>
+    <dimen name="loading_stroke">3dp</dimen>
 
-    <!-- Increase player time text size -->
-    <dimen name="lb_playback_controls_time_text_size">16sp</dimen>
+    <!-- Search page -->
+    <dimen name="lb_search_bar_padding_top">36dp</dimen>
+    <dimen name="lb_search_browse_rows_align_top">110dp</dimen>
+    <dimen name="lb_search_bar_text_size">22sp</dimen>
+    <dimen name="lb_search_bar_edit_text_margin_start">19dp</dimen>
+    <dimen name="search_field_icon_padding">14dp</dimen>
+    <dimen name="lb_search_orb_size">56dp</dimen>
+    <dimen name="lb_search_bar_speech_orb_size">56dp</dimen>
+    <!-- No shadow under the translucent buttons -->
+    <dimen name="lb_search_orb_focused_z">0dp</dimen>
+    <dimen name="lb_search_orb_unfocused_z">0dp</dimen>
+
+    <!-- Player controls -->
+    <dimen name="lb_playback_controls_time_text_size">14sp</dimen>
+    <dimen name="player_padding">44dp</dimen>
+    <!-- Without card_focus_inset -->
+    <dimen name="player_card_padding">38.5dp</dimen>
+    <dimen name="player_button_gap">8dp</dimen>
+    <dimen name="player_button_size">36dp</dimen>
+    <dimen name="player_skip_button_size">40dp</dimen>
+    <dimen name="player_play_button_size">52dp</dimen>
+    <dimen name="player_icon_size">20dp</dimen>
+    <dimen name="player_play_icon_size">26dp</dimen>
+    <dimen name="player_buttons_margin_top">13dp</dimen>
+    <dimen name="player_time_margin">10dp</dimen>
+    <dimen name="player_seek_bar_margin_top">8dp</dimen>
+    <dimen name="player_seek_preview_text_margin">6dp</dimen>
+    <dimen name="player_channel_icon_size">22dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_bar_height">3dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_active_bar_height">6dp</dimen>
+    <!-- Knob -->
+    <dimen name="lb_playback_transport_progressbar_active_radius">7.5dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_height">16dp</dimen>
+    <dimen name="lb_playback_transport_hero_thumbs_width">160dp</dimen>
+    <dimen name="lb_playback_transport_thumbs_width">128dp</dimen>
+    <dimen name="lb_playback_transport_thumbs_bottom_margin">4dp</dimen>
+    <!-- The first suggestions row. The controls fade out above it. -->
+    <dimen name="lb_playback_other_rows_center_to_bottom">150dp</dimen>
 
     <!-- Player title -->
     <!-- Space above and below the controls row -->
     <dimen name="player_controls_row_vertical_margin">56dp</dimen>
     <!-- Don't overlap the clock in the corner -->
-    <dimen name="player_title_margin_end">120dp</dimen>
-    <dimen name="lb_details_description_title_text_size">28sp</dimen>
-    <dimen name="lb_details_description_title_resized_text_size">24sp</dimen>
+    <dimen name="player_title_margin_end">297dp</dimen>
+    <dimen name="lb_details_description_subtitle_text_size">14sp</dimen>
+    <dimen name="lb_details_description_title_text_size">26sp</dimen>
+    <dimen name="lb_details_description_title_resized_text_size">22sp</dimen>
 
     <!-- Multiline description in the player -->
     <integer name="lb_details_description_subtitle_max_lines">2</integer>
     <integer name="lb_details_description_title_max_lines">2</integer>
 
     <!-- App Dialog title tweaks -->
-    <dimen name="lb_preference_decor_title_margin_top">10dp</dimen>
-    <dimen name="lb_preference_decor_title_margin_bottom">10dp</dimen>
-    <dimen name="lb_preference_decor_title_margin_end">24dp</dimen>
+    <dimen name="lb_preference_decor_title_margin_top">24dp</dimen>
+    <dimen name="lb_preference_decor_title_margin_bottom">14dp</dimen>
+    <dimen name="lb_preference_decor_title_margin_start">28dp</dimen>
+    <dimen name="lb_preference_decor_title_margin_end">28dp</dimen>
+    <dimen name="lb_preference_decor_title_text_size">21sp</dimen>
+    <dimen name="lb_preference_decor_title_container_elevation">0dp</dimen>
+    <dimen name="lb_preference_item_padding_start">28dp</dimen>
+    <dimen name="lb_preference_item_padding_end">28dp</dimen>
+    <dimen name="lb_preference_item_primary_text_size">15sp</dimen>
+    <dimen name="lb_preference_item_secondary_text_size">13sp</dimen>
+    <dimen name="dialog_item_widget_margin">12dp</dimen>
+    <!-- Floating panel -->
+    <dimen name="dialog_panel_width">300dp</dimen>
+    <dimen name="dialog_panel_margin">20dp</dimen>
 
     <!-- Make in-app logo smaller -->
-    <dimen name="lb_browse_title_icon_height">50dp</dimen>
-    <dimen name="lb_browse_title_height">50dp</dimen>
+    <dimen name="lb_browse_title_icon_height">28dp</dimen>
+    <dimen name="lb_browse_title_height">28dp</dimen>
 
     <!--
     MOD: Make card's corner rounded. More info:
@@ -95,15 +166,17 @@
     You can also override ShadowOverlayHelper.Options createShadowOverlayOptions() in
     ListRowPresenter which gives you some ability to change corner radius and focused and unfocused z.
     -->
-    <dimen name="lb_rounded_rect_corner_radius">12dp</dimen>
+    <dimen name="lb_rounded_rect_corner_radius">13dp</dimen>
 
     <!-- MOD: Zoom factor of focused button (SearchOrbView, default: 120%) -->
-    <!--<item name="lb_search_orb_focused_zoom" type="fraction">120%</item>-->
+    <item name="lb_search_orb_focused_zoom" type="fraction">100%</item>
+
+    <!-- Row titles. The rows have their own dimming. See ImmersiveListRowPresenter -->
+    <item name="lb_browse_header_unselect_alpha" type="fraction">100%</item>
 
     <!-- MOD: Zoom factor of focused sidebar header (default: 1.2) -->
-    <!-- The selected header is marked with a pill (see sidebar_item_bg.xml) -->
+    <!-- The focused header is marked with a pill (see sidebar_item_bg.xml) -->
     <item format="float" name="lb_browse_header_select_scale" type="dimen">1.0</item>
-    <item name="lb_browse_header_unselect_alpha" type="fraction">65%</item>
 
     <!--
     Space between cards. Origin: 8dp More info:
@@ -111,9 +184,9 @@
     -->
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
-    <dimen name="grid_item_horizontal_spacing">15dp</dimen>
-    <dimen name="grid_item_vertical_spacing">20dp</dimen>
-    <dimen name="grid_horizontal_margin">25dp</dimen>
+    <dimen name="grid_item_horizontal_spacing">5dp</dimen>
+    <dimen name="grid_item_vertical_spacing">17.5dp</dimen>
+    <dimen name="grid_horizontal_margin">40dp</dimen>
 
     <!-- Browse headers spacing. Origin: 21dp -->
     <!--<dimen name="lb_browse_headers_vertical_spacing">10dp</dimen>-->
@@ -124,11 +197,11 @@
     <dimen name="lb_basic_card_main_height">188dp</dimen>
     <dimen name="lb_basic_card_info_height">52dp</dimen>
     <dimen name="lb_basic_card_info_padding">6dp</dimen>
-    <dimen name="lb_basic_card_info_text_margin">2dp</dimen>
-    <dimen name="lb_basic_card_info_padding_horizontal">8dp</dimen>
-    <dimen name="lb_basic_card_info_padding_top">8dp</dimen>
-    <dimen name="lb_basic_card_info_padding_bottom">10dp</dimen>
-    <dimen name="lb_basic_card_title_text_size">15sp</dimen>
+    <dimen name="lb_basic_card_info_text_margin">4dp</dimen>
+    <dimen name="lb_basic_card_info_padding_horizontal">0dp</dimen>
+    <dimen name="lb_basic_card_info_padding_top">10dp</dimen>
+    <dimen name="lb_basic_card_info_padding_bottom">2dp</dimen>
+    <dimen name="lb_basic_card_title_text_size">13.5sp</dimen>
     <dimen name="lb_basic_card_content_text_size">12sp</dimen>
     <dimen name="lb_basic_card_info_badge_size">16dp</dimen>
 

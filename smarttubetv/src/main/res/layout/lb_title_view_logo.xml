@@ -3,9 +3,12 @@
 <!-- Title Logo with embedded clock -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/title_logo"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:layout_gravity="center_vertical|end"
+              android:layout_gravity="top|end"
+              android:layout_marginTop="24dp"
+              android:layout_marginEnd="?attr/browsePaddingEnd"
               android:orientation="horizontal">
     <!-- Global clock -->
     <LinearLayout android:layout_width="wrap_content"
@@ -17,8 +20,8 @@
             android:id="@+id/global_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="@dimen/pip_title_size"
-            android:textColor="@color/white"
+            android:textSize="@dimen/clock_text_size"
+            android:textColor="@color/modern_ink"
             android:fontFamily="sans-serif-medium"
             style="?attr/browseTitleTextStyle"
             android:visibility="gone" />

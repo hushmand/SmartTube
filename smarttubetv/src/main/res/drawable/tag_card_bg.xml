@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Level 1 is focused: the card view filters out the focus state -->
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:maxLevel="0">
+        <shape>
+            <solid android:color="@color/modern_highlight"/>
+            <corners android:radius="17dp"/>
+        </shape>
+    </item>
+    <item android:maxLevel="1">
+        <shape>
+            <solid android:color="@color/modern_ink"/>
+            <corners android:radius="17dp"/>
+        </shape>
+    </item>
+</level-list>

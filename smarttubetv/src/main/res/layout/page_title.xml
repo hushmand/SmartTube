@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scrolls together with the grid. See ViewUtil.setupPageTitle -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="?attr/browsePaddingStart"
+    android:layout_marginTop="@dimen/page_title_margin_top"
+    android:layout_marginEnd="120dp"
+    android:ellipsize="end"
+    android:fontFamily="sans-serif-condensed"
+    android:includeFontPadding="false"
+    android:singleLine="true"
+    android:textColor="@color/modern_ink"
+    android:textSize="38sp"
+    android:textStyle="bold"
+    android:visibility="gone" />

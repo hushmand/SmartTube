@@ -19,6 +19,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import androidx.core.content.ContextCompat;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -30,7 +31,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import androidx.annotation.RestrictTo;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
-import androidx.leanback.R;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 
 import java.util.ArrayList;
@@ -92,10 +93,10 @@ public final class SeekBar extends View {
     public SeekBar(Context context, AttributeSet attrs) {
         super(context, attrs);
         setWillNotDraw(false);
-        mBackgroundPaint.setColor(Color.GRAY);
+        mBackgroundPaint.setColor(ContextCompat.getColor(context, R.color.player_track));
         mSecondProgressPaint.setColor(Color.LTGRAY);
         mProgressPaint.setColor(Color.RED);
-        mKnobPaint.setColor(Color.WHITE);
+        mKnobPaint.setColor(ContextCompat.getColor(context, R.color.modern_ink));
         mBarHeight = context.getResources().getDimensionPixelSize(
                 R.dimen.lb_playback_transport_progressbar_bar_height);
         mActiveBarHeight = context.getResources().getDimensionPixelSize(

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MOD: overrides the leanback's one. The icon follows the state of the button. Sizes: see ControlButtonPresenterSelector -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/button"
+    style="?attr/playbackControlsButtonStyle"
+    android:layout_width="@dimen/player_button_size"
+    android:layout_height="@dimen/player_button_size"
+    android:background="@drawable/player_button_bg" >
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="@dimen/player_icon_size"
+        android:layout_height="@dimen/player_icon_size"
+        android:layout_gravity="center"
+        android:duplicateParentState="true" />
+
+</FrameLayout>

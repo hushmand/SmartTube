@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.GradientDrawable.Orientation;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,10 +11,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
-import android.view.ViewGroup.MarginLayoutParams;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.leanback.app.BrowseSupportFragment;
@@ -40,9 +44,11 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigationRailView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -52,6 +58,7 @@ import java.util.Map;
  */
 public class BrowseFragment extends BrowseSupportFragment implements BrowseView {
     private static final String TAG = BrowseFragment.class.getSimpleName();
+    private static final int SIDEBAR_ANIMATION_MS = 350;
     private ArrayObjectAdapter mSectionRowAdapter;
     private BrowsePresenter mBrowsePresenter;
     private Map<Integer, BrowseSection> mSections;
@@ -61,7 +68,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
-    private NavigationRailView mNavigationRail;
+    private View mSidebarScrim;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -102,10 +109,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mProgressBarManager.setRootView((ViewGroup) root);
 
-        mNavigationRail = new NavigationRailView(root.getContext());
-        mNavigationRail.setVisibility(View.GONE);
-        ((ViewGroup) root).addView(mNavigationRail, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
-        setupNavigationRail(root);
+        setupSidebar(root);
 
         return root;
     }
@@ -162,34 +166,72 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     /**
-     * Show icons only when the sidebar is collapsed (moved out of the screen)
+     * The section list is always on the screen: icons only when collapsed. The page doesn't change its size.
      */
-    private void setupNavigationRail(View root) {
-        // The headers view itself isn't created yet
-        root.findViewById(R.id.browse_headers_dock).addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            View headers = getHeadersSupportFragment() != null ? getHeadersSupportFragment().getView() : null;
-            boolean isCollapsed = headers != null && ((MarginLayoutParams) headers.getLayoutParams()).getMarginStart() < 0;
+    private void setupSidebar(View root) {
+        // Makes the names readable on top of the page
+        int color = ContextCompat.getColor(root.getContext(), Helpers.getThemeAttr(root.getContext(), R.attr.brandColor));
+        boolean isRtl = ViewUtil.isRtl(root.getContext());
+        mSidebarScrim = new View(root.getContext());
+        ViewCompat.setBackground(mSidebarScrim, new GradientDrawable(isRtl ? Orientation.RIGHT_LEFT : Orientation.LEFT_RIGHT,
+                new int[] {ColorUtils.setAlphaComponent(color, 0xFA), ColorUtils.setAlphaComponent(color, 0xFA), ColorUtils.setAlphaComponent(color, 0)}));
+        mSidebarScrim.setAlpha(0);
 
-            if (mNavigationRail != null && isCollapsed != (mNavigationRail.getVisibility() == View.VISIBLE)) {
-                mHandler.post(() -> { // can't change the layout during the layout pass
-                    if (mNavigationRail != null) {
-                        mNavigationRail.show(isCollapsed);
-                    }
-                });
+        ViewGroup frame = root.findViewById(R.id.browse_frame);
+        frame.addView(mSidebarScrim, frame.indexOfChild(root.findViewById(R.id.browse_headers_dock)), new FrameLayout.LayoutParams(
+                getResources().getDimensionPixelSize(R.dimen.sidebar_scrim_width), LayoutParams.MATCH_PARENT));
+
+        setBrowseTransitionListener(new BrowseTransitionListener() {
+            @Override
+            public void onHeadersTransitionStart(boolean withHeaders) {
+                expandSidebar(withHeaders);
             }
         });
     }
 
-    private void updateNavigationRail() {
-        if (mNavigationRail != null) {
-            mNavigationRail.update(mSectionRowAdapter, getSelectedPosition());
+    private void expandSidebar(boolean expand) {
+        View root = getView();
+
+        if (root == null) {
+            return;
+        }
+
+        float shift = getResources().getDimension(R.dimen.sidebar_content_shift);
+
+        root.findViewById(R.id.browse_container_dock).animate()
+                .alpha(expand ? 0.22f : 1)
+                .translationX(expand ? (ViewUtil.isRtl(getContext()) ? -shift : shift) : 0)
+                .setDuration(SIDEBAR_ANIMATION_MS).start();
+        mSidebarScrim.animate().alpha(expand ? 1 : 0).setDuration(SIDEBAR_ANIMATION_MS).start();
+        ((ExtendedHeadersSupportFragment) getHeadersSupportFragment()).showLabels(expand);
+        ((NavigateTitleView) getTitleView()).showLabels(expand);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+
+        ((NavigateTitleView) getTitleView()).setButtonsHeightListener(
+                height -> ((ExtendedHeadersSupportFragment) getHeadersSupportFragment()).setPaddingTop(height));
+        expandSidebar(isShowingHeaders());
+    }
+
+    /**
+     * The title view contains the sidebar buttons. Hide only the clock and logo.
+     */
+    @Override
+    public void showTitle(boolean show) {
+        super.showTitle(true);
+
+        if (getTitleView() != null) {
+            ((NavigateTitleView) getTitleView()).showBranding(show);
         }
     }
 
     private void setupFragmentFactory() {
         mSectionFragmentFactory = new BrowseSectionFragmentFactory(
                 (row) -> {
-                    updateNavigationRail();
+                    ((LeanbackActivity) getActivity()).getBackgroundManager().stopBackgroundTimer(); // image of the previous section
                     focusOnContentIfNeeded();
                     mBrowsePresenter.onSectionFocused(getSelectedHeaderId());
                 }
@@ -219,7 +261,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         mSectionRowAdapter.registerObserver(new ObjectAdapter.DataObserver() {
             @Override
             public void onChanged() {
-                updateNavigationRail();
+                if (getHeadersSupportFragment() != null) {
+                    ((ExtendedHeadersSupportFragment) getHeadersSupportFragment()).onSectionsChanged();
+                }
             }
         });
     }
@@ -232,21 +276,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setHeadersState(HEADERS_ENABLED);
         setHeadersTransitionOnBackEnabled(true);
 
-        int brandColorRes = Helpers.getThemeAttr(getContext(), R.attr.brandColor);
-        int brandAccentColorRes = Helpers.getThemeAttr(getContext(), R.attr.brandAccentColor);
-
         updateBadge();
 
         // This title replaces badge in case one is null
         //setTitle(getString(R.string.browse_title));
 
-        // Set fastLane (or headers) background color
-        // Transparent if it's the same as the screen background. Otherwise, it will cover the image of the focused video.
-        setBrandColor(brandColorRes == Helpers.getThemeAttr(getContext(), R.attr.shelfBackground) ?
-                Color.TRANSPARENT : ContextCompat.getColor(getContext(), brandColorRes));
-
-        // Set search icon color.
-        setSearchAffordanceColor(ContextCompat.getColor(getContext(), brandAccentColorRes));
+        // The background is drawn by the scrim. See setupSidebar()
+        setBrandColor(Color.TRANSPARENT);
 
         setHeaderPresenterSelector(new PresenterSelector() {
             private final Map<Integer, Presenter> mPresenterMap = new HashMap<>();
@@ -488,7 +524,6 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void onDestroyView() {
         mSectionFragmentFactory.cleanup();
-        mNavigationRail = null;
 
         super.onDestroyView();
     }

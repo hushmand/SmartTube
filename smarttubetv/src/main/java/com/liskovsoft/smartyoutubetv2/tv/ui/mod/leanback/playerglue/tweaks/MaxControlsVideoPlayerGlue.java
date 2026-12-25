@@ -1,9 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.LinearLayout.LayoutParams;
+import android.widget.TextView;
 import androidx.leanback.media.PlayerAdapter;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
 import androidx.leanback.widget.PlaybackControlsRow;
@@ -14,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.LiveStateProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackBaseControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackTransportControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener;
@@ -180,6 +184,21 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
             getDescriptionViewHolder().getBody().setText(title);
             getDescriptionViewHolder().getBody().setVisibility(title != null ? View.VISIBLE: View.GONE);
         }
+    }
+
+    protected void setSubtitleIcon(Drawable icon) {
+        if (getDescriptionViewHolder() == null) {
+            return;
+        }
+
+        TextView subtitle = getDescriptionViewHolder().getSubtitle();
+        if (icon != null) {
+            int size = subtitle.getResources().getDimensionPixelSize(R.dimen.player_channel_icon_size);
+            icon.setBounds(0, 0, size, size);
+            subtitle.setCompoundDrawablePadding(subtitle.getResources().getDimensionPixelSize(R.dimen.player_button_gap));
+        }
+        subtitle.setGravity(Gravity.CENTER_VERTICAL);
+        subtitle.setCompoundDrawablesRelative(icon, null, null, null);
     }
 
     public void setSeekBarSegments(List<SeekBarSegment> segments) {

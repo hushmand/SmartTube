@@ -77,6 +77,10 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         return isShorts ? new ShortsCardPresenter() : new VideoCardPresenter();
     }
 
+    protected ListRowPresenter createRowPresenter() {
+        return new CustomListRowPresenter();
+    }
+
     protected void onVideoSelected(Video item) {
         mBackgroundManager.setBackgroundFrom(item);
     }
@@ -98,7 +102,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         }
 
         if (mRowsAdapter == null) {
-            mRowPresenter = new CustomListRowPresenter();
+            mRowPresenter = createRowPresenter();
             mRowPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
 
             ClassPresenterSelector presenterSelector = new ClassPresenterSelector();

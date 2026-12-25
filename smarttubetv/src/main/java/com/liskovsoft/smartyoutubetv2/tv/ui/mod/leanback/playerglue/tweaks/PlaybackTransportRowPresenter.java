@@ -27,6 +27,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.ColorInt;
+import androidx.annotation.NonNull;
 import androidx.leanback.R;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
 import androidx.leanback.widget.Action;
@@ -38,6 +39,7 @@ import androidx.leanback.widget.PlaybackSeekDataProvider;
 import androidx.leanback.widget.PlaybackSeekUi;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.RowPresenter;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
@@ -99,6 +101,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final SeekBar mProgressBar;
         final ThumbsBar mThumbsBar;
         final TextView mThumbsBarTitle;
+        final TextView mThumbsBarTime;
         final ViewGroup mThumbsBarWrapper;
         final String mRemainingTimeFormat;
         final String mEndingTimeFormat;
@@ -387,6 +390,22 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             return onForward(true);
         }
 
+        /**
+         * MOD: a single preview follows the knob
+         */
+        private void updateSeekPreview() {
+            mThumbsBarTime.setText(mCurrentTime.getText());
+
+            float shift = 0;
+            if (mThumbsBar.getChildCount() == 1 && mProgressBar.getMax() > 0) {
+                int trackWidth = mProgressBar.getWidth();
+                float max = Math.max(0, trackWidth - mThumbsBar.getResources().getDimensionPixelSize(R.dimen.lb_playback_transport_hero_thumbs_width)) / 2f;
+                shift = ((float) mProgressBar.getProgress() / mProgressBar.getMax() - 0.5f) * trackWidth;
+                shift = Math.max(-max, Math.min(max, shift));
+            }
+            mThumbsBarWrapper.setTranslationX(shift);
+        }
+
         boolean onBackward() {
             return onForward(false);
         }
@@ -414,6 +433,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
 
             mThumbsBar.setThumbsRotation(mPlayerData.getRotationAngle());
+            updateSeekPreview();
 
             return true;
         }
@@ -561,6 +581,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
             mThumbsBar = (ThumbsBar) rootView.findViewById(R.id.thumbs_row);
             mThumbsBarTitle = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.thumbs_row_title);
+            mThumbsBarTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.thumbs_row_time);
             mThumbsBarWrapper = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.thumbs_row_wrapper);
         }
 
@@ -642,7 +663,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     // MOD: use GONE to move previews closer to seek bar
                     mSecondaryControlsVh.view.setVisibility(View.GONE);
                     mDescriptionViewHolder.view.setVisibility(View.GONE);
-                    mAdditionalInfo.setVisibility(View.GONE);
+                    // INVISIBLE: keeps the total time at the right edge
+                    mAdditionalInfo.setVisibility(View.INVISIBLE);
                     //mTimeInfo.setVisibility(View.GONE);
                     mThumbsBarWrapper.setVisibility(View.VISIBLE);
                     break;
@@ -1044,7 +1066,43 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_controls_row_vertical_margin));
         ViewHolder vh = new ViewHolder(v, mDescriptionPresenter);
         initRow(vh);
+        fadeOnScroll(vh, parent);
         return vh;
+    }
+
+    /**
+     * MOD: when the suggestions are shown, the title stays at the top and the controls fade out
+     */
+    private void fadeOnScroll(ViewHolder vh, ViewGroup parent) {
+        if (!(parent instanceof RecyclerView)) {
+            return;
+        }
+
+        RecyclerView rows = (RecyclerView) parent;
+        View title = vh.view.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.controls_card);
+        View controls = vh.view.findViewById(R.id.transport_row);
+        RecyclerView.OnScrollListener listener = new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                float shift = Math.max(0, rows.getHeight() - rows.getPaddingBottom() - vh.view.getBottom());
+                float ratio = rows.getHeight() > 0 ? shift / rows.getHeight() : 0;
+                controls.setAlpha(1 - Math.min(1, ratio / 0.2f));
+                title.setTranslationY(shift);
+                // Further rows are overlapping the title
+                title.setAlpha(1 - Math.max(0, Math.min(1, (ratio - 0.45f) / 0.1f)));
+            }
+        };
+        vh.view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+                rows.addOnScrollListener(listener);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                rows.removeOnScrollListener(listener);
+            }
+        });
     }
 
     private void initRow(final ViewHolder vh) {

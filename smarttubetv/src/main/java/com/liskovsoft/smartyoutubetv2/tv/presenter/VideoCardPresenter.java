@@ -3,11 +3,9 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
@@ -19,7 +17,6 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -36,12 +33,8 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
  */
 public class VideoCardPresenter extends LongClickPresenter {
     private static final String TAG = VideoCardPresenter.class.getSimpleName();
-    private int mDefaultBackgroundColor = -1;
     private int mDefaultTextColor = -1;
-    private int mSelectedBackgroundColor = -1;
     private int mSelectedTextColor = -1;
-    private int mDefaultSecondaryTextColor = -1;
-    private int mSelectedSecondaryTextColor = -1;
     private int mCardPreviewType;
     private int mThumbQuality;
     private int mWidth;
@@ -51,17 +44,10 @@ public class VideoCardPresenter extends LongClickPresenter {
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         Context context = parent.getContext();
 
-        mDefaultBackgroundColor = Color.TRANSPARENT; // no panel behind the text until the card is focused
         mDefaultTextColor =
                 ContextCompat.getColor(context, R.color.card_default_text);
-        mSelectedBackgroundColor =
-                ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
         mSelectedTextColor =
-                ContextCompat.getColor(context, R.color.card_selected_text_grey);
-        mDefaultSecondaryTextColor =
-                ContextCompat.getColor(context, R.color.card_default_text_secondary);
-        mSelectedSecondaryTextColor =
-                ContextCompat.getColor(context, R.color.card_selected_text_secondary);
+                ContextCompat.getColor(context, R.color.white);
 
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
@@ -76,8 +62,12 @@ public class VideoCardPresenter extends LongClickPresenter {
         ComplexImageCardView cardView = new ComplexImageCardView(context) {
             @Override
             public void setSelected(boolean selected) {
-                updateCardBackgroundColor(this, selected);
                 super.setSelected(selected);
+
+                TextView titleText = findViewById(R.id.title_text);
+                if (titleText != null) {
+                    titleText.setTextColor(selected ? mSelectedTextColor : mDefaultTextColor);
+                }
             }
         };
 
@@ -93,31 +83,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
-        updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
-    }
-
-    protected void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
-        int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
-        int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
-
-        // Both background colors should be set because the view's
-        // background is temporarily visible during animations.
-        view.setBackgroundColor(backgroundColor);
-
-        View infoField = view.findViewById(R.id.info_field);
-        if (infoField != null) {
-            infoField.setBackgroundColor(backgroundColor);
-        }
-
-        TextView titleText = view.findViewById(R.id.title_text);
-        if (titleText != null) {
-            titleText.setTextColor(textColor);
-        }
-        TextView contentText = view.findViewById(R.id.content_text);
-        if (contentText != null) {
-            contentText.setTextColor(selected ? mSelectedSecondaryTextColor : mDefaultSecondaryTextColor);
-        }
     }
 
     @Override
@@ -139,8 +105,10 @@ public class VideoCardPresenter extends LongClickPresenter {
                 video.isShorts ? context.getString(R.string.header_shorts).toUpperCase() :
                 video.badge
         );
-        cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
-                ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.card_badge_background));
+        boolean isAccentBadge = video.hasNewContent || video.isLive || video.isUpcoming;
+        cardView.setBadgeColor(
+                ContextCompat.getColor(context, isAccentBadge ? R.color.modern_accent : R.color.card_badge_background),
+                ContextCompat.getColor(context, isAccentBadge ? R.color.card_badge_accent_text : R.color.modern_ink));
 
         if (mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
             cardView.setPreview(video);

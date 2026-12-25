@@ -2,11 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.common;
 
 import android.app.Activity;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Paint;
-import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -17,7 +13,6 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 import androidx.leanback.app.BackgroundManager;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
@@ -27,16 +22,16 @@ import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class UriBackgroundManager {
     private static final String TAG = UriBackgroundManager.class.getSimpleName();
     private static final int BACKGROUND_UPDATE_DELAY_MS = 300;
-    // Small on purpose: cheap to decode. The details aren't visible anyway.
-    private static final int IMMERSIVE_WIDTH_PX = 320;
-    private static final int IMMERSIVE_HEIGHT_PX = 180;
     private Uri mBackgroundURI;
+    private boolean mShowImage;
     private Drawable mDefaultBackground;
     private DisplayMetrics mMetrics;
     private Runnable mBackgroundTask;
@@ -61,27 +56,29 @@ public class UriBackgroundManager {
         mActivity.getWindowManager().getDefaultDisplay().getMetrics(mMetrics);
     }
 
-    private void startBackgroundTimer(Uri backgroundURI) {
-        if (backgroundURI.equals(mBackgroundURI)) {
+    /**
+     * Shows the image in the corner, or only its color. Delayed, so fast navigation doesn't load anything.
+     */
+    public void startBackgroundTimer(String bgImageUrl, boolean showImage) {
+        if (bgImageUrl == null) {
+            return;
+        }
+
+        Uri backgroundURI = Uri.parse(bgImageUrl);
+        boolean isModeChanged = mShowImage != showImage;
+
+        if (backgroundURI.equals(mBackgroundURI) && !isModeChanged) {
             return;
         }
 
         mBackgroundURI = backgroundURI;
+        mShowImage = showImage;
         mHandler.removeCallbacks(mBackgroundTask);
-        mHandler.postDelayed(mBackgroundTask, BACKGROUND_UPDATE_DELAY_MS);
+        mHandler.postDelayed(mBackgroundTask, isModeChanged ? 0 : BACKGROUND_UPDATE_DELAY_MS);
     }
 
     /**
-     * Shows dimmed full screen image behind the content. Delayed, so fast navigation doesn't load anything.
-     */
-    public void startBackgroundTimer(String bgImageUrl) {
-        if (bgImageUrl != null) {
-            startBackgroundTimer(Uri.parse(bgImageUrl));
-        }
-    }
-
-    /**
-     * Reverts {@link #startBackgroundTimer(String)}
+     * Reverts {@link #startBackgroundTimer(String, boolean)}
      */
     public void stopBackgroundTimer() {
         mHandler.removeCallbacks(mBackgroundTask);
@@ -94,8 +91,11 @@ public class UriBackgroundManager {
         }
     }
 
+    /**
+     * Soft light in the color of the video
+     */
     public void setBackgroundFrom(Video item) {
-        // Selectively change background picture
+        startBackgroundTimer(ClickbaitRemover.updateThumbnail(item, MainUIData.instance(mActivity).getThumbQuality()), false);
     }
 
     public void onStart() {
@@ -139,11 +139,12 @@ public class UriBackgroundManager {
         }
     }
 
-    private final SimpleTarget<Bitmap> mImmersiveTarget = new SimpleTarget<Bitmap>(IMMERSIVE_WIDTH_PX, IMMERSIVE_HEIGHT_PX) {
+    private final SimpleTarget<Bitmap> mImmersiveTarget = new SimpleTarget<Bitmap>(AmbientTransformation.IMAGE_WIDTH_PX, AmbientTransformation.IMAGE_HEIGHT_PX) {
         @Override
         public void onResourceReady(@NonNull Bitmap resource, Transition<? super Bitmap> transition) {
             if (mBackgroundManager != null && mBackgroundManager.isAttached()) {
-                mBackgroundManager.setBitmap(dim(resource));
+                // Glide reuses its bitmaps, but the old background is still visible during the animation
+                mBackgroundManager.setBitmap(resource.copy(Bitmap.Config.ARGB_8888, false));
             }
         }
 
@@ -156,43 +157,17 @@ public class UriBackgroundManager {
     };
 
     private void showImmersiveBackground() {
+        int color = mDefaultBackground instanceof ColorDrawable ? ((ColorDrawable) mDefaultBackground).getColor() : Color.BLACK;
+
         Glide.with(mActivity)
                 .asBitmap()
                 .load(mBackgroundURI.toString())
-                .apply(ViewUtil.glideOptions().centerCrop())
-                // Hardware bitmaps (Android 9+) can't be drawn on a canvas. See dim()
+                .apply(ViewUtil.glideOptions().transform(new AmbientTransformation(color, mShowImage, ViewUtil.isRtl(mActivity))))
+                // Hardware bitmaps (Android 9+) can't be drawn on a canvas. See AmbientTransformation
                 .disallowHardwareConfig()
                 // The card has already downloaded this image. See VideoCardPresenter
                 .diskCacheStrategy(VERSION.SDK_INT > 21 ? DiskCacheStrategy.DATA : DiskCacheStrategy.NONE)
                 .into(mImmersiveTarget);
-    }
-
-    /**
-     * Darker behind the text (start side) and the cards (bottom)
-     */
-    private Bitmap dim(Bitmap image) {
-        int width = image.getWidth();
-        int height = image.getHeight();
-        int color = mDefaultBackground instanceof ColorDrawable ? ((ColorDrawable) mDefaultBackground).getColor() : Color.BLACK;
-        boolean isRtl = mActivity.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-
-        Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(result);
-        // Cheap blur: shrink and stretch back. Step by step, otherwise the picture becomes blocky.
-        for (int scale : new int[] {2, 4, 2, 1}) {
-            image = Bitmap.createScaledBitmap(image, width / scale, height / scale, true);
-        }
-        canvas.drawBitmap(image, 0, 0, null);
-
-        Paint paint = new Paint(Paint.DITHER_FLAG);
-        paint.setShader(new LinearGradient(isRtl ? width : 0, 0, isRtl ? 0 : width, 0,
-                ColorUtils.setAlphaComponent(color, 0xF0), ColorUtils.setAlphaComponent(color, 0x90), Shader.TileMode.CLAMP));
-        canvas.drawRect(0, 0, width, height, paint);
-        paint.setShader(new LinearGradient(0, height * 0.4f, 0, height,
-                ColorUtils.setAlphaComponent(color, 0), ColorUtils.setAlphaComponent(color, 0xC0), Shader.TileMode.CLAMP));
-        canvas.drawRect(0, 0, width, height, paint);
-
-        return result;
     }
 
     public BackgroundManager getBackgroundManager() {

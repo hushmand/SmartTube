@@ -18,6 +18,7 @@ import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
 import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
  * NOTE: All code was new. It's copied from:<br/>
@@ -35,6 +36,7 @@ public class GridFragment extends Fragment implements BrowseSupportFragment.Main
     private OnItemViewClickedListener mOnItemViewClickedListener;
     private Object mSceneAfterEntranceTransition;
     private int mSelectedPosition = -1;
+    private String mPageTitle;
     private final BrowseSupportFragment.MainFragmentAdapter<Fragment> mMainFragmentAdapter =
             new BrowseSupportFragment.MainFragmentAdapter<Fragment>(this) {
                 @Override
@@ -42,6 +44,11 @@ public class GridFragment extends Fragment implements BrowseSupportFragment.Main
                     GridFragment.this.setEntranceTransitionState(state);
                 }
             };
+
+    public void setPageTitle(String title) {
+        mPageTitle = title;
+    }
+
     /**
      * Sets the grid presenter.
      */
@@ -174,6 +181,7 @@ public class GridFragment extends Fragment implements BrowseSupportFragment.Main
         mGridViewHolder = mGridPresenter.onCreateViewHolder(gridDock);
         gridDock.addView(mGridViewHolder.view);
         mGridViewHolder.getGridView().setOnChildLaidOutListener(mChildLaidOutListener);
+        ViewUtil.setupPageTitle(view, mPageTitle, mGridViewHolder.getGridView());
 
         mSceneAfterEntranceTransition = TransitionHelper.createScene(gridDock, new Runnable() {
             @Override

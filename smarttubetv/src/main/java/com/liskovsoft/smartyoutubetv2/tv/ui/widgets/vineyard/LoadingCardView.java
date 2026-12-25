@@ -10,6 +10,7 @@ import android.widget.ProgressBar;
 
 import androidx.leanback.widget.BaseCardView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.LoadingDrawable;
 
 public class LoadingCardView extends BaseCardView {
 
@@ -43,6 +44,7 @@ public class LoadingCardView extends BaseCardView {
                         styleResId, R.styleable.lbImageCardView);
 
         mProgressBar = (ProgressBar) findViewById(R.id.progress_indicator);
+        mProgressBar.setIndeterminateDrawable(new LoadingDrawable(getContext()));
         cardAttrs.recycle();
     }
 

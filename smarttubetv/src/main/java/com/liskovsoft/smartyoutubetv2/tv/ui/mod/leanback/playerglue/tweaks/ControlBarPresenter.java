@@ -34,7 +34,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.Con
 class ControlBarPresenter extends Presenter {
 
     // MOD: increase player's controls number. Origin: 7. Leanback version 1.0.0
-    static final int MAX_CONTROLS = 15;
+    static final int MAX_CONTROLS = 20;
 
     /**
      * The data type expected by this presenter.
@@ -132,15 +132,6 @@ class ControlBarPresenter extends Presenter {
             };
         }
 
-        int getChildMarginFromCenter(Context context, int numControls) {
-            // Includes margin between icons plus two times half the icon width.
-            //return getChildMarginDefault(context) + getControlIconWidth(context);
-
-            // TODO: modified
-            // Decrease margin between player's buttons
-            return getChildMarginDefault(context) + getControlIconWidth(context) / 3;
-        }
-
         void showControls(Presenter presenter) {
             ObjectAdapter adapter = getDisplayedAdapter();
             int adapterSize = adapter == null ? 0 : adapter.size();
@@ -157,8 +148,22 @@ class ControlBarPresenter extends Presenter {
                     position++) {
                 bindControlToAction(position, adapter, presenter);
             }
-            mControlBar.setChildMarginFromCenter(
-                    getChildMarginFromCenter(mControlBar.getContext(), adapterSize));
+            updateCenterButtons(adapter, Math.min(adapterSize, MAX_CONTROLS));
+        }
+
+        private void updateCenterButtons(ObjectAdapter adapter, int size) {
+            int start = -1;
+            int end = -1;
+            int playPause = -1;
+            for (int i = 0; i < size; i++) {
+                long id = adapter.get(i) instanceof Action ? ((Action) adapter.get(i)).getId() : -1;
+                if (id == R.id.lb_control_skip_previous || id == R.id.lb_control_play_pause || id == R.id.lb_control_skip_next) {
+                    start = start == -1 ? i : start;
+                    end = i;
+                    playPause = id == R.id.lb_control_play_pause ? i : playPause;
+                }
+            }
+            mControlBar.setCenterButtons(start, end, playPause != -1 ? playPause : start);
         }
 
         void bindControlToAction(int position, Presenter presenter) {
@@ -217,8 +222,6 @@ class ControlBarPresenter extends Presenter {
     OnControlLongClickedListener mOnControlLongClickedListener;
     OnControlSelectedListener mOnControlSelectedListener;
     private int mLayoutResourceId;
-    private static int sChildMarginDefault;
-    private static int sControlIconWidth;
     boolean mDefaultFocusToMiddle = true;
     boolean mFocusRecovery = true;
     boolean mIsSharedFocusEnabled = true;
@@ -310,25 +313,6 @@ class ControlBarPresenter extends Presenter {
         vh.mData = null;
     }
 
-    int getChildMarginDefault(Context context) {
-        if (sChildMarginDefault == 0) {
-            sChildMarginDefault = context.getResources().getDimensionPixelSize(
-                    R.dimen.lb_playback_controls_child_margin_default);
-        }
-        return sChildMarginDefault;
-    }
-
-    int getControlIconWidth(Context context) {
-        if (sControlIconWidth == 0) {
-            sControlIconWidth = context.getResources().getDimensionPixelSize(
-                    R.dimen.lb_control_icon_width);
-        }
-        return sControlIconWidth;
-    }
-
-    /**
-     * @param defaultFocusToMiddle True for middle item, false for 0.
-     */
     void setDefaultFocusToMiddle(boolean defaultFocusToMiddle) {
         mDefaultFocusToMiddle = defaultFocusToMiddle;
     }

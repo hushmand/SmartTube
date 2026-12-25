@@ -186,10 +186,11 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         if (listView != null) {
             getView().setVisibility(mHeadersGone ? View.GONE : View.VISIBLE);
             if (!mHeadersGone) {
-                if (mHeadersEnabled) {
-                    listView.setChildrenVisibility(View.VISIBLE);
-                } else {
-                    listView.setChildrenVisibility(View.INVISIBLE);
+                // MOD: the disabled headers aren't hidden. They're shown as an icon rail that can't be focused.
+                if (!mHeadersEnabled) {
+                    listView.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+                } else if (listView.getDescendantFocusability() == ViewGroup.FOCUS_BLOCK_DESCENDANTS) {
+                    listView.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
                 }
             }
         }

@@ -9,14 +9,19 @@
     <LinearLayout
                   android:id="@+id/channel_card_wrapper"
                   android:orientation="horizontal"
+                  android:background="@drawable/list_item_bg"
+                  android:duplicateParentState="true"
+                  android:gravity="center_vertical"
+                  android:paddingStart="8dp"
+                  android:paddingEnd="8dp"
                   android:layout_width="@dimen/channel_card_width"
-                  android:layout_height="wrap_content">
+                  android:layout_height="@dimen/channel_card_height">
         <ImageView
             android:id="@+id/channel_image"
             android:adjustViewBounds="true"
             android:scaleType="fitCenter"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:layout_gravity="start"
             android:visibility="invisible"
             tools:ignore="ContentDescription"/>
@@ -27,7 +32,12 @@
             android:layout_gravity="start|center_vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="@dimen/lb_basic_card_info_padding"
+            android:layout_marginStart="10dp"
+            android:drawablePadding="6dp"
+            android:duplicateParentState="true"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/list_item_text"
+            android:textSize="13sp"
             android:textAlignment="textStart"/>
     </LinearLayout>
 </FrameLayout>

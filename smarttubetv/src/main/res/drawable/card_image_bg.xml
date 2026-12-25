@@ -2,5 +2,5 @@
 <!-- Thumbnail placeholder. Its shape is also used as the thumbnail clip outline. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/modern_surface"/>
-    <corners android:radius="@dimen/lb_rounded_rect_corner_radius"/>
+    <corners android:radius="8dp"/>
 </shape>

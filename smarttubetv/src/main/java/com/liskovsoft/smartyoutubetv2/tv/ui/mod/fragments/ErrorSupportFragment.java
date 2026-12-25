@@ -25,6 +25,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
 import androidx.leanback.R;
 import androidx.leanback.app.BrandedSupportFragment;
 
@@ -171,6 +172,8 @@ public class ErrorSupportFragment extends BrandedSupportFragment {
         updateMessage();
 
         mButton = (Button) root.findViewById(R.id.button);
+        mButton.setBackgroundResource(com.liskovsoft.smartyoutubetv2.tv.R.drawable.rounded_search_bg);
+        mButton.setTextColor(ContextCompat.getColorStateList(root.getContext(), com.liskovsoft.smartyoutubetv2.tv.R.color.search_field_text));
         updateButton();
 
         FontMetricsInt metrics = getFontMetricsInt(mTextView);

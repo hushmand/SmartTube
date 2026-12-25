@@ -3,8 +3,8 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.content.Context;
 import android.util.Pair;
 import android.view.ViewGroup;
-import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.BaseCardView;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
 
@@ -26,15 +26,12 @@ public class ImmersiveCardPresenter extends VideoCardPresenter {
     }
 
     @Override
-    protected void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
-        view.setForeground(selected ? ContextCompat.getDrawable(view.getContext(), R.drawable.card_focus_border) : null);
-    }
-
-    @Override
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
-        Pair<Integer, Integer> dimens = super.getCardDimensPx(context);
+        float scale = MainUIData.instance(context).getVideoGridScale();
+        int width = (int) (context.getResources().getDimensionPixelSize(R.dimen.home_card_width) * scale);
+        int height = (int) (context.getResources().getDimensionPixelSize(R.dimen.home_card_height) * scale);
 
         // All rows have the same height
-        return mIsShorts ? new Pair<>(dimens.second * 3 / 5, dimens.second) : dimens;
+        return new Pair<>(mIsShorts ? height * 9 / 14 : width, height);
     }
 }

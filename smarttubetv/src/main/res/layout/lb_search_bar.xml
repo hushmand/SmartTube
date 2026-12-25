@@ -17,27 +17,16 @@
 <!-- MOD: Enable single click touch mode (focusableInTouchMode=false) -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
        xmlns:app="http://schemas.android.com/apk/res-auto">
-    <androidx.leanback.widget.SpeechOrbView
-            android:id="@+id/lb_search_bar_speech_orb"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_marginStart="@dimen/lb_search_bar_speech_orb_margin_start"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            >
-        <!-- Should be commented out? Fix voice search activation after fragment restore? -->
-        <requestFocus/>
-    </androidx.leanback.widget.SpeechOrbView>
-
-    <!-- MOD: rounded search bg (old value: lb_in_app_search_bg) -->
+    <!-- MOD: pill field that fills the space before the buttons (old bg: lb_in_app_search_bg) -->
     <RelativeLayout
             android:id="@+id/lb_search_bar_items"
-            android:layout_width="@dimen/lb_search_bar_items_width"
+            android:layout_width="match_parent"
             android:layout_height="@dimen/lb_search_bar_items_height"
-            android:layout_toEndOf="@+id/lb_search_bar_speech_orb"
+            android:layout_toStartOf="@+id/lb_search_bar_speech_orb"
             android:layout_centerVertical="true"
-            android:layout_marginStart="@dimen/lb_search_bar_items_margin_start"
+            android:layout_marginStart="?attr/browsePaddingStart"
+            android:layout_marginEnd="@dimen/search_bar_right_items_margin"
+            android:addStatesFromChildren="true"
             android:layout_marginTop="@dimen/lb_search_bar_inner_margin_top"
             android:layout_marginBottom="@dimen/lb_search_bar_inner_margin_bottom"
             android:background="@drawable/rounded_search_bg"
@@ -57,27 +46,45 @@
         <androidx.leanback.widget.SearchEditText
                     android:id="@+id/lb_search_text_editor"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical|start"
+                    android:drawableStart="@drawable/search_field_icon"
+                    android:drawablePadding="@dimen/search_field_icon_padding"
                     android:layout_gravity="center_vertical|start"
                     android:layout_marginStart="@dimen/lb_search_bar_edit_text_margin_start"
+                    android:layout_marginEnd="@dimen/lb_search_bar_edit_text_margin_start"
                     android:layout_centerVertical="true"
                     android:cursorVisible="true"
                     android:layout_toEndOf="@+id/lb_search_bar_badge"
                     android:editable="true"
                     android:background="@null"
-                    android:fontFamily="sans-serif"
+                    android:fontFamily="sans-serif-medium"
                     android:focusable="true"
                     android:focusableInTouchMode="true"
                     android:imeOptions="normal|flagNoExtractUi|actionSearch"
                     android:inputType="text|textAutoComplete"
                     android:singleLine="true"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/lb_search_bar_text"
-                    android:textColorHint="@color/lb_search_bar_hint"
+                    android:textColor="@color/search_field_text"
+                    android:textColorHint="@color/search_field_hint"
                     android:textCursorDrawable="@drawable/search_bar_cursor"
                     android:hint="@string/lb_search_bar_hint"
                     android:textSize="@dimen/lb_search_bar_text_size"/>
     </RelativeLayout>
+
+    <androidx.leanback.widget.SpeechOrbView
+            android:id="@+id/lb_search_bar_speech_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/search_bar_right_items_margin"
+            android:layout_toStartOf="@+id/search_settings_orb"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            >
+        <!-- Should be commented out? Fix voice search activation after fragment restore? -->
+        <requestFocus/>
+    </androidx.leanback.widget.SpeechOrbView>
 
     <!-- NOTE: You need to create different icon sizes to overcome icon oversize bug -->
     <androidx.leanback.widget.SearchOrbView
@@ -100,7 +107,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
-        android:layout_marginEnd="@dimen/search_bar_right_items_margin"
+        android:layout_marginEnd="?attr/browsePaddingEnd"
         android:layout_alignParentEnd="true"
         android:focusable="true"
         android:focusableInTouchMode="false"

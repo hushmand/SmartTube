@@ -2,11 +2,14 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver.OnGlobalFocusChangeListener;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -34,7 +37,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
-import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.TooltipCompatHandler;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
@@ -46,12 +48,20 @@ import static androidx.leanback.widget.TitleViewAdapter.FULL_VIEW_VISIBLE;
 import static androidx.leanback.widget.TitleViewAdapter.SEARCH_VIEW_VISIBLE;
 
 /**
- * View that supports dpad navigation between children<br/>
- * NOTE: You should set android:nextFocusLeft and android:nextFocusRight<br/>
+ * Top part of the sidebar (account, search etc) and the clock.<br/>
+ * Supports dpad navigation between children<br/>
  * https://stackoverflow.com/questions/38169378/use-multiple-orb-buttons-or-other-buttons-in-the-leanbacks-title-view<br/>
  * https://stackoverflow.com/questions/40802470/add-button-to-browsefragment
  */
 public class NavigateTitleView extends TitleView implements OnDataChange, AccountChangeListener {
+    public interface ButtonsHeightListener {
+        void onHeightChanged(int height);
+    }
+
+    private final OnGlobalFocusChangeListener mFocusListener = (oldFocus, newFocus) -> updateButtonsState();
+    private ViewGroup mButtons;
+    private ButtonsHeightListener mButtonsHeightListener;
+    private boolean mLabelsShown;
     private LongClickSearchOrbView mAccountView;
     private SearchOrbView mLanguageView;
     private SearchOrbView mExitPip;
@@ -64,7 +74,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private int mFlags = FULL_VIEW_VISIBLE;
     private int mIconWidth;
     private int mIconHeight;
-    private boolean mIsSearchOrbEnabled;
+    private boolean mIsSearchOrbDisabled;
     private boolean mIsAccountViewEnabled;
     private boolean mIsLanguageViewEnabled;
     private boolean mIsGlobalClockEnabled;
@@ -85,45 +95,154 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
     @Override
     public View focusSearch(View focused, int direction) {
-        View nextFoundFocusableViewInLayout = null;
+        if (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN) {
+            int step = direction == View.FOCUS_UP ? -1 : 1;
 
-        // Only concerned about focusing left and right at the moment
-        if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
-
-            // Try to find the next focusable item in this layout for the supplied direction
-            int nextFoundFocusableViewInLayoutId = -1;
-            switch(direction) {
-                case View.FOCUS_LEFT :
-                    nextFoundFocusableViewInLayoutId = focused.getNextFocusLeftId();
-                    break;
-                case View.FOCUS_RIGHT :
-                    nextFoundFocusableViewInLayoutId = focused.getNextFocusRightId();
-                    break;
+            for (int i = mButtons.indexOfChild((View) focused.getParent()) + step; i >= 0 && i < mButtons.getChildCount(); i += step) {
+                if (mButtons.getChildAt(i).getVisibility() == View.VISIBLE) {
+                    return getButton(i);
+                }
             }
 
-            // View id for next focus direction found....get the View
-            if (nextFoundFocusableViewInLayoutId != -1) {
-                nextFoundFocusableViewInLayout = findViewById(nextFoundFocusableViewInLayoutId);
+            if (direction == View.FOCUS_UP) {
+                return focused;
             }
         }
 
-        //  Return the found View in the layout if it's focusable
-        if (nextFoundFocusableViewInLayout != null && nextFoundFocusableViewInLayout != focused && nextFoundFocusableViewInLayout.isFocusable()) {
-            if (nextFoundFocusableViewInLayout.getVisibility() == View.VISIBLE) {
-                return nextFoundFocusableViewInLayout;
-            } else {
-                return focusSearch(nextFoundFocusableViewInLayout, direction);
-            }
-        } else {
-            // No focusable view found in layout...propagate to super (should invoke the BrowseFrameLayout.OnFocusSearchListener
-            return super.focusSearch(focused, direction);
-        }
+        // Propagate to super (should invoke the BrowseFrameLayout.OnFocusSearchListener)
+        return super.focusSearch(focused, direction);
     }
 
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
+        // Came from the content or from the section list. Focus on the nearest button.
+        if (direction == View.FOCUS_UP) {
+            for (int i = mButtons.getChildCount() - 1; i >= 0; i--) {
+                if (mButtons.getChildAt(i).getVisibility() == View.VISIBLE) {
+                    return getButton(i).requestFocus();
+                }
+            }
+        }
+
         // Gives focus to the SearchOrb first....if not...default to normal descendant focus search
         return getSearchAffordanceView().requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+    }
+
+    @Override
+    protected void onFinishInflate() {
+        super.onFinishInflate();
+        initSidebarButtons();
+    }
+
+    private void initSidebarButtons() {
+        mButtons = findViewById(R.id.title_buttons);
+
+        Resources res = getResources();
+        int height = res.getDimensionPixelSize(R.dimen.sidebar_item_height);
+        int width = res.getDimensionPixelSize(R.dimen.sidebar_button_width);
+
+        for (int i = 0; i < mButtons.getChildCount(); i++) {
+            SearchOrbView button = getButton(i);
+            button.findViewById(R.id.search_orb).setLayoutParams(new LayoutParams(width, height));
+            setIconSize(button, R.dimen.sidebar_icon_size);
+            getLabel(i).setAlpha(0);
+        }
+
+        mButtons.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (mButtonsHeightListener != null && bottom != oldBottom) {
+                mButtonsHeightListener.onHeightChanged(bottom);
+            }
+        });
+    }
+
+    private static void setIconSize(SearchOrbView button, int dimenResId) {
+        int size = button.getResources().getDimensionPixelSize(dimenResId);
+        View icon = button.findViewById(R.id.icon);
+        icon.getLayoutParams().width = size;
+        icon.getLayoutParams().height = size;
+        icon.requestLayout();
+    }
+
+    private SearchOrbView getButton(int index) {
+        return (SearchOrbView) ((ViewGroup) mButtons.getChildAt(index)).getChildAt(0);
+    }
+
+    private TextView getLabel(int index) {
+        return (TextView) ((ViewGroup) mButtons.getChildAt(index)).getChildAt(1);
+    }
+
+    /**
+     * The section list should start right below the buttons
+     */
+    public void setButtonsHeightListener(ButtonsHeightListener listener) {
+        mButtonsHeightListener = listener;
+        listener.onHeightChanged(mButtons.getBottom());
+    }
+
+    /**
+     * Text is visible when the sidebar is expanded
+     */
+    public void showLabels(boolean show) {
+        mLabelsShown = show;
+        updateButtonsState();
+    }
+
+    /**
+     * Clock and logo. The buttons are always visible because they're part of the sidebar.
+     */
+    public void showBranding(boolean show) {
+        View logo = findViewById(R.id.title_logo);
+        logo.animate().alpha(show ? 1 : 0).setDuration(200).start();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnGlobalFocusChangeListener(mFocusListener);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnGlobalFocusChangeListener(mFocusListener);
+        super.onDetachedFromWindow();
+    }
+
+    private void updateButtonsState() {
+        for (int i = 0; i < mButtons.getChildCount(); i++) {
+            View row = mButtons.getChildAt(i);
+            SearchOrbView button = getButton(i);
+            boolean focused = button.isFocused();
+
+            row.setSelected(focused);
+            button.enableOrbColorAnimation(false); // the row is highlighted instead
+
+            TextView label = getLabel(i);
+            Boolean showLabel = mLabelsShown || focused;
+            if (!showLabel.equals(label.getTag())) {
+                label.setTag(showLabel);
+                label.animate().alpha(showLabel ? 1 : 0).setDuration(200).start();
+            }
+
+            // Transparent means that the icon has its own colors (e.g. avatar)
+            if (button.getOrbColors().iconColor != Color.TRANSPARENT) {
+                setIconColor(button, ContextCompat.getColor(getContext(), focused ? R.color.modern_background : R.color.modern_dim));
+            }
+        }
+    }
+
+    private static void setIconColor(SearchOrbView button, int color) {
+        button.setOrbColors(new Colors(Color.TRANSPARENT, Color.TRANSPARENT, color));
+    }
+
+    private void updateRowsVisibility() {
+        for (int i = 0; i < mButtons.getChildCount(); i++) {
+            mButtons.getChildAt(i).setVisibility(getButton(i).getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void setLabel(View button, CharSequence text) {
+        ((TextView) ((ViewGroup) button.getParent()).getChildAt(1)).setText(text);
+        button.setContentDescription(text);
     }
 
     @Override
@@ -134,6 +253,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (getWindowToken() == null) {
             return;
         }
+
+        flags |= SEARCH_VIEW_VISIBLE; // part of the sidebar
 
         super.updateComponentsVisibility(flags);
 
@@ -147,7 +268,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mBrandingVisibility = (flags & BRANDING_VIEW_VISIBLE) == BRANDING_VIEW_VISIBLE
                 ? View.VISIBLE : View.INVISIBLE;
 
-        if (mIsSearchOrbEnabled) {
+        if (mIsSearchOrbDisabled) {
             mSearchOrbView.setVisibility(View.GONE);
         }
 
@@ -167,6 +288,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalClock.setVisibility(mBrandingVisibility);
         }
+
+        updateRowsVisibility();
     }
 
     private void init() {
@@ -195,18 +318,15 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             AccountSettingsPresenter.instance(getContext()).show();
             return true;
         });
-        TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.settings_accounts));
 
         mLanguageView = findViewById(R.id.language_orb);
         mLanguageView.setOnOrbClickedListener(v -> LanguageSettingsPresenter.instance(getContext()).show());
-        TooltipCompatHandler.setTooltipText(mLanguageView, getContext().getString(R.string.settings_language_country));
 
         mExitPip = findViewById(R.id.exit_pip);
         mPipTitle = findViewById(R.id.pip_title);
         mExitPip.setOnOrbClickedListener(v -> ViewManager.instance(getContext()).startView(PlaybackView.class));
         ViewUtil.enableMarquee(mPipTitle);
         ViewUtil.setTextScrollSpeed(mPipTitle, mainUIData.getCardTextScrollSpeed());
-        TooltipCompatHandler.setTooltipText(mExitPip, getContext().getString(R.string.return_to_background_video));
 
         mGlobalClock = findViewById(R.id.global_time);
         mGlobalClock.showDate(false);
@@ -217,12 +337,12 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private void updateButtonsVisibility() {
         MainUIData mainUIData = MainUIData.instance(getContext());
 
-        mIsSearchOrbEnabled = !mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
+        mIsSearchOrbDisabled = !mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
         mIsAccountViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS);
         mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 
-        mSearchOrbView.setVisibility(mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
+        mSearchOrbView.setVisibility(mIsSearchOrbDisabled ? View.GONE : View.VISIBLE);
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
@@ -265,6 +385,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                 Video video = PlaybackPresenter.instance(getContext()).getVideo();
                 mPipTitle.setText(video != null ? String.format("%s - %s", video.getTitle(), video.getAuthor()) : "");
             }
+
+            updateRowsVisibility();
         }
     }
 
@@ -278,13 +400,13 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (current != null && current.getAvatarImageUrl() != null) {
             loadIcon(mAccountView, current.getAvatarImageUrl(), false);
             String accountName = current.getName() != null ? current.getName() : current.getEmail();
-            //TooltipCompatHandler.setTooltipText(mAccountView, Utils.updateTooltip(getContext(), accountName));
-            TooltipCompatHandler.setTooltipText(mAccountView, accountName);
+            setLabel(mAccountView, accountName);
         } else {
-            Colors orbColors = mAccountView.getOrbColors();
-            mAccountView.setOrbColors(new Colors(orbColors.color, orbColors.brightColor, ContextCompat.getColor(getContext(), R.color.orb_icon_color)));
+            setIconColor(mAccountView, ContextCompat.getColor(getContext(), R.color.modern_dim));
+            setIconSize(mAccountView, R.dimen.sidebar_icon_size);
             mAccountView.setOrbIcon(ContextCompat.getDrawable(getContext(), R.drawable.browse_title_account));
-            TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.dialog_account_none));
+            setLabel(mAccountView, getContext().getString(R.string.dialog_account_none));
+            updateButtonsState();
         }
     }
 
@@ -297,7 +419,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         Utils.postDelayed(() -> {
             Locale locale = LocaleUtility.getCurrentLocale(getContext());
             loadIcon(mLanguageView, Utils.getCountryFlagUrl(locale.getCountry()), true); // flag server could be down
-            TooltipCompatHandler.setTooltipText(mLanguageView, String.format("%s (%s)", locale.getDisplayCountry(), locale.getDisplayLanguage()));
+            setLabel(mLanguageView, String.format("%s (%s)", locale.getDisplayCountry(), locale.getDisplayLanguage()));
         }, 100);
     }
 
@@ -341,8 +463,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                 .into(new SimpleTarget<Drawable>(iconWidth, iconHeight) {
                     @Override
                     public void onResourceReady(@NonNull Drawable resource, @Nullable Transition<? super Drawable> transition) {
-                        Colors orbColors = view.getOrbColors();
-                        view.setOrbColors(new Colors(orbColors.color, orbColors.brightColor, Color.TRANSPARENT));
+                        setIconColor(view, Color.TRANSPARENT);
+                        setIconSize(view, R.dimen.sidebar_avatar_size);
                         view.setOrbIcon(resource);
                     }
                 });

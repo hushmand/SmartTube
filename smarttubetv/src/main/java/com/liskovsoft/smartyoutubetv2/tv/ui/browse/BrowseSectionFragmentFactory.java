@@ -20,6 +20,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultiVideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.ShortsGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoRowsFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.GridFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.MultiGridFragment;
 
 public class BrowseSectionFragmentFactory extends BrowseSupportFragment.FragmentFactory<Fragment> {
     private static final String TAG = BrowseSectionFragmentFactory.class.getSimpleName();
@@ -83,6 +85,12 @@ public class BrowseSectionFragmentFactory extends BrowseSupportFragment.Fragment
 
         if (fragment != null) {
             mCurrentFragment = fragment;
+
+            if (fragment instanceof GridFragment) {
+                ((GridFragment) fragment).setPageTitle(header.getName());
+            } else if (fragment instanceof MultiGridFragment) {
+                ((MultiGridFragment) fragment).setPageTitle(header.getName());
+            }
 
             runListeners(row);
 

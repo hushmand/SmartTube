@@ -22,71 +22,76 @@
 
     <include layout="@layout/lb_title_view_logo"/>
 
-    <!-- MOD: add additional buttons -->
-    <LinearLayout android:layout_width="wrap_content"
+    <!-- MOD: the top part of the sidebar. The button should be the first child of its row. See NavigateTitleView -->
+    <LinearLayout android:id="@+id/title_buttons"
+                  android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
-                  android:orientation="horizontal"
-                  android:layout_gravity="center_vertical|start">
-        <androidx.leanback.widget.SearchOrbView
-            android:id="@+id/title_orb"
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
-            android:transitionGroup="true"
-            android:layout_gravity="center_vertical|start"
-            android:nextFocusRight="@id/account_orb"
-            android:visibility="invisible" />
+                  android:layout_marginStart="@dimen/sidebar_margin_start"
+                  android:paddingTop="22dp"
+                  android:orientation="vertical">
+        <LinearLayout style="@style/SidebarButton">
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
+                android:id="@+id/account_orb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:transitionGroup="true"
+                app:searchOrbIcon="@drawable/browse_title_account"
+                app:searchOrbColor="@color/transparent"
+                app:searchOrbBrightColor="@color/transparent"
+                app:searchOrbIconColor="@color/modern_dim"
+                android:visibility="gone" />
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+                style="@style/SidebarButtonLabel"
+                android:text="@string/dialog_account_none" />
+        </LinearLayout>
 
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
-            android:id="@+id/account_orb"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:transitionGroup="true"
-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/title_orb"
-            android:nextFocusRight="@id/language_orb"
-            app:searchOrbIcon="@drawable/browse_title_account"
-            app:searchOrbColor="@color/orb_color"
-            app:searchOrbBrightColor="@color/orb_bright_color"
-            app:searchOrbIconColor="@color/orb_icon_color"
-            android:visibility="gone" />
+        <LinearLayout style="@style/SidebarButton">
+            <androidx.leanback.widget.SearchOrbView
+                android:id="@+id/title_orb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:transitionGroup="true"
+                app:searchOrbIcon="@drawable/lb_ic_in_app_search"
+                app:searchOrbColor="@color/transparent"
+                app:searchOrbBrightColor="@color/transparent"
+                app:searchOrbIconColor="@color/modern_dim"
+                android:visibility="invisible" />
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+                style="@style/SidebarButtonLabel"
+                android:text="@string/title_search" />
+        </LinearLayout>
 
-        <androidx.leanback.widget.SearchOrbView
-            android:id="@+id/language_orb"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:transitionGroup="true"
-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/account_orb"
-            android:nextFocusRight="@id/exit_pip"
-            app:searchOrbIcon="@drawable/search_bar_language_orb"
-            app:searchOrbColor="@color/orb_color"
-            app:searchOrbBrightColor="@color/orb_bright_color"
-            app:searchOrbIconColor="@color/orb_icon_color"
-            android:visibility="gone" />
+        <LinearLayout style="@style/SidebarButton">
+            <androidx.leanback.widget.SearchOrbView
+                android:id="@+id/language_orb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:transitionGroup="true"
+                app:searchOrbIcon="@drawable/search_bar_language_orb"
+                app:searchOrbColor="@color/transparent"
+                app:searchOrbBrightColor="@color/transparent"
+                app:searchOrbIconColor="@color/modern_dim"
+                android:visibility="gone" />
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+                style="@style/SidebarButtonLabel"
+                android:text="@string/settings_language_country" />
+        </LinearLayout>
 
-        <androidx.leanback.widget.SearchOrbView
-            android:id="@+id/exit_pip"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:transitionGroup="true"
-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/language_orb"
-            app:searchOrbIcon="@drawable/browse_title_pip"
-            app:searchOrbColor="@color/orb_color"
-            app:searchOrbBrightColor="@color/orb_bright_color"
-            app:searchOrbIconColor="@color/orb_icon_color"
-            android:visibility="gone" />
-
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
-            android:id="@+id/pip_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:layout_gravity="center_vertical"
-            android:maxWidth="@dimen/pip_title_max_width"
-            android:textSize="@dimen/pip_title_size"
-            style="?attr/browseTitleTextStyle"
-            android:ellipsize="marquee"
-            android:visibility="gone" />
+        <LinearLayout style="@style/SidebarButton">
+            <androidx.leanback.widget.SearchOrbView
+                android:id="@+id/exit_pip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:transitionGroup="true"
+                app:searchOrbIcon="@drawable/browse_title_pip"
+                app:searchOrbColor="@color/transparent"
+                app:searchOrbBrightColor="@color/transparent"
+                app:searchOrbIconColor="@color/modern_dim"
+                android:visibility="gone" />
+            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+                android:id="@+id/pip_title"
+                style="@style/SidebarButtonLabel"
+                android:text="@string/return_to_background_video" />
+        </LinearLayout>
     </LinearLayout>
 </merge>

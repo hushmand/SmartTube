@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.os.Build.VERSION;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,58 +9,34 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.Presenter;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class SettingsCardPresenter extends Presenter {
-    private int mDefaultBackgroundColor;
-    private int mDefaultTextColor;
-    private int mSelectedBackgroundColor;
-    private int mSelectedTextColor;
+    public static final int COLUMNS_NUM = 2;
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         Context context = parent.getContext();
 
-        mDefaultBackgroundColor =
-                ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultBackground));
-        mDefaultTextColor =
-                ContextCompat.getColor(context, R.color.card_default_text);
-        mSelectedBackgroundColor =
-                ContextCompat.getColor(context, R.color.card_selected_background_white);
-        mSelectedTextColor =
-                ContextCompat.getColor(context, R.color.card_selected_text_grey);
-
         @SuppressLint("InflateParams")
         View container = LayoutInflater.from(context).inflate(R.layout.settings_card, null);
-        container.setBackgroundColor(mDefaultBackgroundColor);
-        //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
-        //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
-        //}
+        int gap = context.getResources().getDimensionPixelSize(R.dimen.page_grid_gap);
+        container.setLayoutParams(new ViewGroup.LayoutParams(
+                (GridFragmentHelper.getPageWidthPx(context) - gap * (COLUMNS_NUM - 1)) / COLUMNS_NUM,
+                context.getResources().getDimensionPixelSize(R.dimen.settings_card_height)));
 
-        ImageView imageView = container.findViewById(R.id.settings_image);
         TextView textView = container.findViewById(R.id.settings_title);
-        textView.setBackgroundColor(mDefaultBackgroundColor);
-        textView.setTextColor(mDefaultTextColor);
 
         ViewUtil.setTextScrollSpeed(textView, getCardTextScrollSpeed(context));
 
         container.setOnFocusChangeListener((v, hasFocus) -> {
-            int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor;
-            int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
-            
-            container.setBackgroundColor(backgroundColor);
-            textView.setBackgroundColor(backgroundColor);
-            textView.setTextColor(textColor);
-
             if (hasFocus) {
-                imageView.setColorFilter(textColor); // white icon on the light background
                 ViewUtil.enableMarquee(textView);
             } else {
-                imageView.clearColorFilter();
                 ViewUtil.disableMarquee(textView);
             }
         });
@@ -80,7 +55,7 @@ public class SettingsCardPresenter extends Presenter {
         if (settingsItem.imageResId > 0) {
             Context context = viewHolder.view.getContext();
             ImageView imageView = viewHolder.view.findViewById(R.id.settings_image);
-            imageView.setImageDrawable(ContextCompat.getDrawable(context, settingsItem.imageResId));
+            imageView.setImageDrawable(ViewUtil.tint(context, ContextCompat.getDrawable(context, settingsItem.imageResId), R.color.list_item_text));
             imageView.setVisibility(View.VISIBLE);
         }
     }

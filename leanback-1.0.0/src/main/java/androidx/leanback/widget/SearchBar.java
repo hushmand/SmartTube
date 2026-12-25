@@ -128,14 +128,6 @@ public class SearchBar extends RelativeLayout {
     final Handler mHandler = new Handler();
     private final InputMethodManager mInputMethodManager;
     boolean mAutoStartRecognition = false;
-    private Drawable mBarBackground;
-
-    private final int mTextColor;
-    private final int mTextColorSpeechMode;
-    private final int mTextHintColor;
-    private final int mTextHintColorSpeechMode;
-    private int mBackgroundAlpha;
-    private int mBackgroundSpeechAlpha;
     private int mBarHeight;
     private SpeechRecognizer mSpeechRecognizer;
     private SpeechRecognitionCallback mSpeechRecognitionCallback;
@@ -159,8 +151,6 @@ public class SearchBar extends RelativeLayout {
         super(context, attrs, defStyle);
         mContext = context;
 
-        Resources r = getResources();
-
         LayoutInflater inflater = LayoutInflater.from(getContext());
         inflater.inflate(R.layout.lb_search_bar, this, true);
 
@@ -176,24 +166,12 @@ public class SearchBar extends RelativeLayout {
         mInputMethodManager =
                 (InputMethodManager)context.getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        mTextColorSpeechMode = r.getColor(R.color.lb_search_bar_text_speech_mode);
-        mTextColor = r.getColor(R.color.lb_search_bar_text);
-
-        mBackgroundSpeechAlpha = r.getInteger(R.integer.lb_search_bar_speech_mode_background_alpha);
-        mBackgroundAlpha = r.getInteger(R.integer.lb_search_bar_text_mode_background_alpha);
-
-        mTextHintColorSpeechMode = r.getColor(R.color.lb_search_bar_hint_speech_mode);
-        mTextHintColor = r.getColor(R.color.lb_search_bar_hint);
-
         mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
     }
 
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
-
-        RelativeLayout items = (RelativeLayout)findViewById(R.id.lb_search_bar_items);
-        mBarBackground = items.getBackground();
 
         mSearchTextEditor = (SearchEditText)findViewById(R.id.lb_search_text_editor);
         mBadgeView = (ImageView)findViewById(R.id.lb_search_bar_badge);
@@ -763,21 +741,7 @@ public class SearchBar extends RelativeLayout {
     }
 
     void updateUi(boolean hasFocus) {
-        if (hasFocus) {
-            mBarBackground.setAlpha(mBackgroundSpeechAlpha);
-            if (isVoiceMode()) {
-                mSearchTextEditor.setTextColor(mTextHintColorSpeechMode);
-                mSearchTextEditor.setHintTextColor(mTextHintColorSpeechMode);
-            } else {
-                mSearchTextEditor.setTextColor(mTextColorSpeechMode);
-                mSearchTextEditor.setHintTextColor(mTextHintColorSpeechMode);
-            }
-        } else {
-            mBarBackground.setAlpha(mBackgroundAlpha);
-            mSearchTextEditor.setTextColor(mTextColor);
-            mSearchTextEditor.setHintTextColor(mTextHintColor);
-        }
-
+        // MOD: the colors are state lists (see lb_search_bar.xml)
         updateHint();
     }
 

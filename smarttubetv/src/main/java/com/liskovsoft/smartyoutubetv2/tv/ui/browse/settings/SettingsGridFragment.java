@@ -1,14 +1,18 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.settings;
 
+import android.content.res.Resources;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
+import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
@@ -19,7 +23,6 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.SettingsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.SettingsSection;
-import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.GridFragment;
@@ -52,6 +55,18 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
     }
 
     @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        Resources res = getResources();
+        VerticalGridView grid = getBrowseGrid();
+        ViewCompat.setPaddingRelative(grid, res.getDimensionPixelSize(R.dimen.page_padding_start), grid.getPaddingTop(),
+                res.getDimensionPixelSize(R.dimen.page_padding_end), grid.getPaddingBottom());
+        grid.setHorizontalSpacing(res.getDimensionPixelSize(R.dimen.page_grid_gap));
+        grid.setVerticalSpacing(0);
+    }
+
+    @Override
     protected void showOrHideTitle() {
         // NOP. Always show Browse fragment title
     }
@@ -71,7 +86,8 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
     private void setupAdapter() {
         VerticalGridPresenter presenter = new VerticalGridPresenter(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
         presenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
-        presenter.setNumberOfColumns(GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.settings_card_width));
+        presenter.setShadowEnabled(false);
+        presenter.setNumberOfColumns(SettingsCardPresenter.COLUMNS_NUM);
         setGridPresenter(presenter);
 
         if (mSettingsAdapter == null) {

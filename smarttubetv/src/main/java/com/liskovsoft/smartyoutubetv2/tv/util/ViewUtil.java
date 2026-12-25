@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.tv.util;
 import android.content.Context;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.text.Layout;
 import android.text.TextUtils.TruncateAt;
@@ -14,11 +16,14 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridView;
+import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.RequestOptions;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -32,8 +37,7 @@ public class ViewUtil {
     /**
      * Focused card zoom factor
      */
-    public static final int FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_SMALL;
-    //public static final int FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_NONE;
+    public static final int FOCUS_ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_NONE;
     /**
      * Dim focused card?
      */
@@ -47,6 +51,24 @@ public class ViewUtil {
      */
     public static final int GRID_SCROLL_CONTINUE_NUM = 10;
     public static final int ROW_SCROLL_CONTINUE_NUM = 4;
+
+    public static boolean isRtl(Context context) {
+        return context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+    }
+
+    /**
+     * Icon color depends on the state of the view (focused, selected etc)
+     */
+    public static Drawable tint(Context context, Drawable drawable, int colorResId) {
+        return tint(context, drawable, colorResId, PorterDuff.Mode.SRC_IN);
+    }
+
+    public static Drawable tint(Context context, Drawable drawable, int colorResId, PorterDuff.Mode mode) {
+        Drawable result = DrawableCompat.wrap(drawable.mutate());
+        DrawableCompat.setTintMode(result, mode);
+        DrawableCompat.setTintList(result, ContextCompat.getColorStateList(context, colorResId));
+        return result;
+    }
 
     /**
      * Checks whether text is truncated (e.g. has ... at the end)
@@ -178,6 +200,29 @@ public class ViewUtil {
                 .skipMemoryCache(true); // ensure start animation from beginning
     }
 
+    /**
+     * Rounded panel with a gap around it
+     */
+    public static void enableFloatingDialog(View rootView) {
+        View mainContainer = rootView.findViewById(R.id.settings_preference_fragment_container);
+
+        if (mainContainer == null) {
+            return;
+        }
+
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mainContainer.getLayoutParams();
+        int margin = rootView.getResources().getDimensionPixelSize(R.dimen.dialog_panel_margin);
+        params.setMargins(margin, margin, margin, margin);
+        params.width = rootView.getResources().getDimensionPixelSize(R.dimen.dialog_panel_width);
+        mainContainer.setLayoutParams(params);
+        mainContainer.setBackgroundResource(R.drawable.dialog_panel_bg);
+
+        if (VERSION.SDK_INT >= 21) {
+            mainContainer.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+            mainContainer.setClipToOutline(true);
+        }
+    }
+
     public static void enableTransparentDialog(Context context, View rootView) {
         if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
             return;
@@ -195,6 +240,8 @@ public class ViewUtil {
         if (mainContainer instanceof FrameLayout && VERSION.SDK_INT >= 21) {
             // ViewOutlineProvider: NoClassDefFoundError on API 19
             mainContainer.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+            mainContainer.setBackground(null);
+            mainContainer.setClipToOutline(false);
         }
         if (mainFrame instanceof LinearLayout) {
             mainFrame.setBackgroundColor(transparent);
@@ -280,5 +327,40 @@ public class ViewUtil {
         // 3. Add fixed internal padding to create a "safe zone" for both Latin and Japanese text
         int paddingExtra = (int) (4 * textView.getResources().getDisplayMetrics().density);
         textView.setPadding(textView.getPaddingLeft(), paddingExtra, textView.getPaddingRight(), paddingExtra);
+    }
+
+    /**
+     * Big title above the grids. Scrolls together with them.
+     */
+    public static void setupPageTitle(View root, String text, VerticalGridView... grids) {
+        TextView title = root.findViewById(R.id.page_title);
+        title.setText(text);
+        title.setVisibility(text != null ? View.VISIBLE : View.GONE);
+
+        for (VerticalGridView grid : grids) {
+            grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                    int offset = 0;
+
+                    for (VerticalGridView item : grids) {
+                        offset = Math.min(offset, getScrollOffset(item));
+                    }
+
+                    title.setTranslationY(offset);
+                }
+            });
+        }
+    }
+
+    private static int getScrollOffset(VerticalGridView grid) {
+        if (grid.getAdapter() == null || grid.getAdapter().getItemCount() == 0) {
+            return 0;
+        }
+
+        RecyclerView.ViewHolder first = grid.findViewHolderForAdapterPosition(0);
+
+        // The first row is far above the screen
+        return first == null ? -grid.getHeight() : first.itemView.getTop() - grid.getPaddingTop();
     }
 }

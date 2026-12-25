@@ -11,7 +11,6 @@ import android.view.WindowManager;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
-import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 
@@ -59,9 +58,10 @@ public class GridFragmentHelper {
         return maxColsNum;
     }
 
-    private static float getMaxColsNumFloatInt(Context context, int cardWidthResId, float cardScale) {
-        float uiScale = MainUIData.instance(context).getUIScale();
-
+    /**
+     * Page width without the sidebar and the margins
+     */
+    public static int getPageWidthPx(Context context) {
         Resources res = context.getResources();
         int displayWidthPx;
 
@@ -78,11 +78,22 @@ public class GridFragmentHelper {
             displayWidthPx = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
         }
 
-        float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
-        float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        return displayWidthPx - res.getDimensionPixelSize(R.dimen.page_padding_start) - res.getDimensionPixelSize(R.dimen.page_padding_end);
+    }
 
-        // Get into consideration space from grid sides
-        return (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx);
+    private static float getMaxColsNumFloatInt(Context context, int cardWidthResId, float cardScale) {
+        Resources res = context.getResources();
+        float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
+        float cardSpacingPx = getCardSpacingPx(res);
+
+        return Math.max(1, (getPageWidthPx(context) + cardSpacingPx) / (cardWidthPx + cardSpacingPx));
+    }
+
+    /**
+     * Distance between the thumbnails
+     */
+    private static float getCardSpacingPx(Resources res) {
+        return res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing) + 2 * res.getDimensionPixelSize(R.dimen.card_focus_inset);
     }
 
     public static Pair<Integer, Integer> getCardDimensPx(Context context, int cardWidthResId, int cardHeightResId, float cardScale) {
@@ -114,11 +125,10 @@ public class GridFragmentHelper {
 
         // Get into consideration the space from the grid sides
         float colsNum = getMaxColsNumFloat(context, cardWidthResId, cardScale);
-        int colsNumRounded = (int) colsNum;
-        float colsReminder = (colsNum - colsNumRounded) / colsNumRounded;
+        float cardSpacingPx = getCardSpacingPx(res);
 
-        float width = cardWidthPx + cardWidthPx * colsReminder;
-        float height = cardHeightPx + cardHeightPx * colsReminder;
+        float width = (cardWidthPx + cardSpacingPx) * colsNum / (int) colsNum - cardSpacingPx;
+        float height = cardHeightPx * width / cardWidthPx;
 
         if (isSingleColumn) { // single column grids have a huge margin
             width -= res.getDimensionPixelSize(R.dimen.grid_horizontal_margin);

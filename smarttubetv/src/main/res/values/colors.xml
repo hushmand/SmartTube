@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- MOD: Focused player button color (default: #66EEEEEE, new: #E8FFFFFF) -->
-    <color name="lb_control_button_color">#86EEEEEE</color>
 
     <!-- Modern palette (default Dark Grey scheme) -->
     <color name="modern_accent">#FF4655</color>
-    <color name="modern_background">#0E0E12</color>
-    <color name="modern_surface">#1B1B22</color>
+    <color name="modern_background">#0B0B0C</color>
+    <color name="modern_surface">#1C1C1F</color>
     <color name="modern_buffer">#66FFFFFF</color>
-    <color name="modern_highlight">#26FFFFFF</color>
+    <color name="player_track">#45FFFFFF</color>
+    <color name="modern_highlight">#14FFFFFF</color>
+    <color name="loading_track">#24FFFFFF</color>
+    <color name="loading_background">#590B0B0C</color>
+    <color name="modern_ink">#F4F3F1</color>
+    <color name="hero_info">#C9C8C5</color>
+    <color name="modern_dim">#A3A2A0</color>
 
     <!-- Common colors -->
     <color name="default_background_gradient_start">#000000</color>
@@ -20,18 +25,18 @@
     <color name="search_opaque_yellow">#ffaa3f</color>
 
     <!-- Card view colors -->
-    <color name="card_selected_background_white">#F4F4F6</color>
+    <color name="card_selected_background_white">@color/modern_ink</color>
     <color name="card_selected_background_white_grey">#D3D3D3</color>
     <color name="card_selected_background_yellow">#ffaa3f</color>
     <color name="card_selected_background_grey">#343434</color>
     <color name="card_selected_text_black">#000000</color>
-    <color name="card_selected_text_grey">#17171C</color>
-    <color name="card_selected_text_secondary">#55555F</color>
+    <color name="card_selected_text_secondary">#5B5A58</color>
     <color name="card_default_background">#0096a6</color>
     <color name="card_default_background_dark">#004B53</color>
-    <color name="card_default_text">#FFFFFF</color>
-    <color name="card_default_text_secondary">#A6A6B2</color>
-    <color name="card_badge_background">#CC000000</color>
+    <color name="card_default_text">#CFCECB</color>
+    <color name="card_default_text_secondary">@color/modern_dim</color>
+    <color name="card_badge_accent_text">#1A0003</color>
+    <color name="card_badge_background">#BB000000</color>
 
     <!-- Browse fragment colors -->
     <color name="shelf_background">#282828</color>
@@ -41,7 +46,7 @@
     <color name="player_background">#FF000000</color>
 
     <!-- Dark color scheme -->
-    <color name="scheme_grey_background">#17171D</color>
+    <color name="scheme_grey_background">#18181A</color>
     <color name="scheme_grey_background_dark">#181818</color>
     <color name="scheme_grey_shelf_background_dark">#000000</color>
     <color name="scheme_grey_card_background_dark">#121212</color>
@@ -64,15 +69,15 @@
     <color name="white_87pc">#DDFFFFFF</color>
 
     <!-- Tooltip mod: extracted private values -->
-    <color name="tooltip_background_dark_mod">#e6616161</color>
+    <color name="tooltip_background_dark_mod">#F218181A</color>
     <color name="tooltip_background_light_mod">#e6FFFFFF</color>
     <color name="foreground_material_dark_mod">@android:color/white</color>
     <color name="foreground_material_light_mod">@android:color/black</color>
 
     <!-- Default Orb buttons colors: search, accounts, search settings etc -->
-    <color name="orb_color">#26262F</color>
-    <color name="orb_bright_color">#4A4A58</color>
-    <color name="orb_icon_color">@color/white</color>
+    <color name="orb_color">@color/modern_highlight</color>
+    <color name="orb_bright_color">@color/modern_ink</color>
+    <color name="orb_icon_color">@color/modern_ink</color>
 
     <!-- App dialogs: same surface for the title and the list -->
     <color name="lb_preference_decor_list_background">@color/scheme_grey_background</color>

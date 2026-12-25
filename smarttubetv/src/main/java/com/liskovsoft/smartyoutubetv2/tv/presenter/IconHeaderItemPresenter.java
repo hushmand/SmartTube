@@ -26,7 +26,6 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class IconHeaderItemPresenter extends RowHeaderPresenter {
     private static final String TAG = IconHeaderItemPresenter.class.getSimpleName();
-    private float mUnselectedAlpha;
     private final int mResId;
     private final String mIconUrl;
     private Drawable mDefaultIcon;
@@ -38,17 +37,11 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup viewGroup) {
-        mUnselectedAlpha = viewGroup.getResources()
-                .getFraction(R.fraction.lb_browse_header_unselect_alpha, 1, 1);
         LayoutInflater inflater = (LayoutInflater) viewGroup.getContext()
                 .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         mDefaultIcon = new ColorDrawable(ContextCompat.getColor(viewGroup.getContext(), R.color.lb_grey));
 
-        View view = inflater.inflate(R.layout.icon_header_item, null);
-        view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
-        view.getBackground().mutate().setAlpha(0); // The pill is shown on the selected item only.
-
-        return new ViewHolder(view);
+        return new ViewHolder(inflater.inflate(R.layout.icon_header_item, null));
     }
 
     @Override
@@ -76,7 +69,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
                 //ViewUtil.makeMonochrome(iconView);
             } else {
                 Drawable icon = mResId > 0 ? ContextCompat.getDrawable(rootView.getContext(), mResId) : mDefaultIcon;
-                iconView.setImageDrawable(icon);
+                iconView.setImageDrawable(ViewUtil.tint(rootView.getContext(), icon, R.color.sidebar_item_color));
             }
         }
 
@@ -95,9 +88,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     // mUnselectAlpha, and also assumes the xml inflation will return a RowHeaderView.
     @Override
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
-        holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
-                (1.0f - mUnselectedAlpha));
-        holder.view.getBackground().setAlpha(Math.round(255 * holder.getSelectLevel()));
+        // NOP. The colors depend on the view state. See sidebar_item_color.xml
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {

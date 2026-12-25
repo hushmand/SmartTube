@@ -1,40 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The rows are added below the text. See VideoRowsFragment -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The rows are added as the first child. See VideoRowsFragment -->
+<!-- Text views have a constant size: no need to layout the whole page on every card change -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
 
-    <!-- Constant text sizes: no need to layout the whole page on every card change -->
-    <LinearLayout
+    <!-- Fades the cards out before they reach the sidebar icons -->
+    <View
+        android:id="@+id/rows_fade"
+        android:layout_width="@dimen/home_rows_fade_width"
+        android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/home_compact_rows_top" />
+
+    <FrameLayout
+        android:id="@+id/hero"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="@dimen/home_hero_bottom"
+        android:paddingStart="?attr/browsePaddingStart">
+
+        <LinearLayout
+            android:id="@+id/hero_author"
+            android:layout_width="470dp"
+            android:layout_height="22dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginBottom="125dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/hero_author_icon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/avatar_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textColor="@color/modern_ink"
+                android:textSize="10dp" />
+
+            <TextView
+                android:id="@+id/hero_author_name"
+                android:layout_width="0dp"
+                android:layout_height="22dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center_vertical|start"
+                android:textAlignment="viewStart"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/modern_ink"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/hero_title"
+            android:layout_width="470dp"
+            android:layout_height="88dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginBottom="27dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-condensed"
+            android:gravity="bottom|start"
+            android:textAlignment="viewStart"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:textColor="@color/modern_ink"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/hero_info"
+            android:layout_width="470dp"
+            android:layout_height="18dp"
+            android:layout_gravity="bottom|start"
+            android:ellipsize="end"
+            android:gravity="bottom|start"
+            android:textAlignment="viewStart"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="@color/hero_info"
+            android:textSize="14sp" />
+    </FrameLayout>
+
+    <!-- Shown when the second row or below is focused -->
+    <LinearLayout
+        android:id="@+id/compact_hero"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/home_compact_hero_bottom"
+        android:alpha="0"
         android:gravity="bottom"
         android:orientation="vertical"
-        android:paddingStart="?attr/browsePaddingStart"
-        android:paddingEnd="?attr/browsePaddingEnd"
-        android:paddingBottom="12dp">
+        android:paddingStart="?attr/browsePaddingStart">
 
         <TextView
-            android:id="@+id/immersive_title"
-            android:layout_width="560dp"
-            android:layout_height="wrap_content"
+            android:id="@+id/compact_hero_title"
+            android:layout_width="680dp"
+            android:layout_height="30dp"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="sans-serif-condensed"
             android:gravity="bottom|start"
-            android:lines="2"
-            android:textColor="@color/card_default_text"
-            android:textSize="28sp" />
+            android:textAlignment="viewStart"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="@color/modern_ink"
+            android:textSize="23sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/immersive_info"
-            android:layout_width="560dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:id="@+id/compact_hero_info"
+            android:layout_width="680dp"
+            android:layout_height="19dp"
             android:ellipsize="end"
+            android:gravity="bottom|start"
+            android:textAlignment="viewStart"
+            android:includeFontPadding="false"
             android:singleLine="true"
-            android:textColor="@color/card_default_text_secondary"
-            android:textSize="16sp" />
+            android:textColor="@color/hero_info"
+            android:textSize="13sp" />
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

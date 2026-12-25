@@ -25,6 +25,7 @@ import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
  * Managing multiple grids at a time.<br/>
@@ -48,6 +49,7 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
     private Object mSceneAfterEntranceTransition;
     private int mSelectedPosition1 = -1;
     private int mSelectedPosition2 = -1;
+    private String mPageTitle;
     private final BrowseSupportFragment.MainFragmentAdapter<Fragment> mMainFragmentAdapter =
             new BrowseSupportFragment.MainFragmentAdapter<Fragment>(this) {
                 @Override
@@ -55,6 +57,10 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
                     MultiGridFragment.this.setEntranceTransitionState(state);
                 }
             };
+
+    public void setPageTitle(String title) {
+        mPageTitle = title;
+    }
 
     /**
      * Sets the grid1 presenter.
@@ -328,6 +334,7 @@ public class MultiGridFragment extends Fragment implements BrowseSupportFragment
         mGridViewHolder2 = mGridPresenter2.onCreateViewHolder(gridDock);
         mGridViewHolder2.getGridView().setOnChildLaidOutListener(mChildLaidOutListener2);
         //gridDock.addView(mGridViewHolder2.view);
+        ViewUtil.setupPageTitle(view, mPageTitle, mGridViewHolder1.getGridView(), mGridViewHolder2.getGridView());
 
         mSceneAfterEntranceTransition = TransitionHelper.createScene(gridDock, new Runnable() {
             @Override

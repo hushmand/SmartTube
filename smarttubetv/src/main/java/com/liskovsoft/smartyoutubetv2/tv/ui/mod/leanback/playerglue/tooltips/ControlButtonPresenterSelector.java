@@ -13,6 +13,8 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips;
 
+import android.content.res.Resources;
+import android.graphics.PorterDuff;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,12 +22,14 @@ import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.ImageView;
 import android.widget.TextView;
-import androidx.leanback.R;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PaddingAction;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.TwoStateAction;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
  * Displays primary and secondary controls for a {@link PlaybackControlsRow}.
@@ -105,7 +109,11 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
             Action action = (Action) item;
             ActionViewHolder vh = (ActionViewHolder) viewHolder;
 
-            vh.mIcon.setImageDrawable(action.getIcon());
+            // MOD: dark icon on the focused (white) button. Multiply keeps the color of the disabled buttons.
+            boolean isPicture = action instanceof PaddingAction && ((PaddingAction) action).getPadding() > 0; // channel avatar
+            vh.mIcon.setImageDrawable(action.getIcon() != null && !isPicture ?
+                    ViewUtil.tint(vh.view.getContext(), action.getIcon(), R.color.player_button_icon, PorterDuff.Mode.MULTIPLY) : action.getIcon());
+            setupButton(vh, action);
             if (action instanceof PaddingAction) {
                 int padding = ((PaddingAction) action).getPadding();
                 if (padding > 0) {
@@ -131,6 +139,31 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                     TooltipCompatHandler.setTooltipText(vh.mFocusableView, action.getLabel1());
                 }
             }
+        }
+
+        /**
+         * MOD: play is the biggest one, enabled ones are highlighted
+         */
+        private void setupButton(ActionViewHolder vh, Action action) {
+            boolean isPlay = action.getId() == R.id.lb_control_play_pause;
+            boolean isSkip = action.getId() == R.id.lb_control_skip_previous || action.getId() == R.id.lb_control_skip_next;
+            Resources res = vh.view.getResources();
+            int size = res.getDimensionPixelSize(isPlay ? R.dimen.player_play_button_size : isSkip ?
+                    R.dimen.player_skip_button_size : R.dimen.player_button_size);
+            int iconSize = res.getDimensionPixelSize(isPlay ? R.dimen.player_play_icon_size : R.dimen.player_icon_size);
+
+            ViewGroup.LayoutParams params = vh.view.getLayoutParams();
+            if (params.width != size) { // the view could be reused for another button
+                params.width = params.height = size;
+                vh.view.setLayoutParams(params);
+                vh.mIcon.getLayoutParams().width = vh.mIcon.getLayoutParams().height = iconSize;
+            }
+
+            // Not setActivated(): the parent row overrides the activated state of the children
+            boolean isActive = isPlay ||
+                    (action instanceof TwoStateAction && ((TwoStateAction) action).getIndex() == TwoStateAction.INDEX_ON);
+            vh.view.setBackgroundResource(isActive ? com.liskovsoft.smartyoutubetv2.tv.R.drawable.player_button_active_bg
+                    : com.liskovsoft.smartyoutubetv2.tv.R.drawable.player_button_bg);
         }
 
         @Override

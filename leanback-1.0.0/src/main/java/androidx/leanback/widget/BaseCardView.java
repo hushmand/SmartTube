@@ -396,7 +396,8 @@ public class BaseCardView extends FrameLayout {
 
 
         // The MAIN area determines the card width
-        int cardWidthMeasureSpec = MeasureSpec.makeMeasureSpec(mMeasuredWidth, MeasureSpec.EXACTLY);
+        // MOD: measureChild() subtracts the paddings
+        int cardWidthMeasureSpec = MeasureSpec.makeMeasureSpec(mMeasuredWidth + getPaddingLeft() + getPaddingRight(), MeasureSpec.EXACTLY);
 
         if (hasInfoRegion()) {
             for (int i = 0; i < mInfoViewList.size(); i++) {

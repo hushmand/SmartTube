@@ -76,8 +76,9 @@ public class ListRowPresenter extends RowPresenter {
             mListRowPresenter = p;
             mPaddingTop = mGridView.getPaddingTop();
             mPaddingBottom = mGridView.getPaddingBottom();
-            mPaddingLeft = mGridView.getPaddingLeft();
-            mPaddingRight = mGridView.getPaddingRight();
+            // MOD: start and end, the layout direction isn't known here
+            mPaddingLeft = mGridView.getPaddingStart();
+            mPaddingRight = mGridView.getPaddingEnd();
         }
 
         /**
@@ -590,7 +591,7 @@ public class ListRowPresenter extends RowPresenter {
             paddingTop = 0;
             paddingBottom = vh.mPaddingBottom;
         }
-        vh.getGridView().setPadding(vh.mPaddingLeft, paddingTop, vh.mPaddingRight,
+        vh.getGridView().setPaddingRelative(vh.mPaddingLeft, paddingTop, vh.mPaddingRight,
                 paddingBottom);
     }
 

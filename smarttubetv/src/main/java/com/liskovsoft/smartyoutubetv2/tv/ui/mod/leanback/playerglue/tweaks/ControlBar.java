@@ -20,6 +20,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
 import java.util.ArrayList;
 
 class ControlBar extends LinearLayout {
@@ -29,7 +31,10 @@ class ControlBar extends LinearLayout {
         public void onChildFocusedListener(View child, View focused);
     }
 
-    private int mChildMarginFromCenter;
+    private final int mButtonGap = getResources().getDimensionPixelSize(R.dimen.player_button_gap);
+    private int mCenterStart = -1;
+    private int mCenterEnd = -1;
+    private int mCenterFocusIndex;
     private OnChildFocusedListener mOnChildFocusedListener;
     // Can't set to static. Because we have two control bars.
     private int mLastFocusIndex = -1;
@@ -72,6 +77,10 @@ class ControlBar extends LinearLayout {
     }
 
     int getDefaultFocusIndex() {
+        if (mCenterStart >= 0 && mCenterFocusIndex < getChildCount()) {
+            return mCenterFocusIndex;
+        }
+
         return mDefaultFocusToMiddle ? getChildCount() / 2 : 0;
     }
 
@@ -110,10 +119,6 @@ class ControlBar extends LinearLayout {
         mOnChildFocusedListener = listener;
     }
 
-    public void setChildMarginFromCenter(int marginFromCenter) {
-        mChildMarginFromCenter = marginFromCenter;
-    }
-
     @Override
     public void requestChildFocus(View child, View focused) {
         super.requestChildFocus(child, focused);
@@ -125,26 +130,53 @@ class ControlBar extends LinearLayout {
         }
     }
 
+    /**
+     * MOD: These buttons are in the center, the preceding ones are at the left edge, the following ones are at the right edge
+     * @param start -1 if there are no such buttons
+     */
+    void setCenterButtons(int start, int end, int focusIndex) {
+        mCenterStart = start;
+        mCenterEnd = end;
+        mCenterFocusIndex = focusIndex;
+        requestLayout();
+    }
+
     @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        if (mChildMarginFromCenter <= 0) {
-            return;
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        int count = getChildCount();
+        int width = r - l;
+
+        if (mCenterStart >= 0 && mCenterEnd < count) {
+            int centerLeft = (width - getButtonsWidth(mCenterStart, mCenterEnd)) / 2;
+            int sideWidth = Math.max(getButtonsWidth(0, mCenterStart - 1), getButtonsWidth(mCenterEnd + 1, count - 1));
+
+            if (sideWidth + mButtonGap <= centerLeft) {
+                layoutButtons(0, mCenterStart - 1, 0);
+                layoutButtons(mCenterStart, mCenterEnd, centerLeft);
+                layoutButtons(mCenterEnd + 1, count - 1, width - getButtonsWidth(mCenterEnd + 1, count - 1));
+                return;
+            }
         }
 
-        int totalExtraMargin = 0;
-        for (int i = 0; i < getChildCount() - 1; i++) {
-            View first = getChildAt(i);
-            View second = getChildAt(i+1);
-            int measuredWidth = first.getMeasuredWidth() + second.getMeasuredWidth();
-            int marginStart = mChildMarginFromCenter - measuredWidth / 2;
-            LayoutParams lp = (LayoutParams) second.getLayoutParams();
-            int extraMargin = marginStart - lp.getMarginStart();
-            lp.setMarginStart(marginStart);
-            second.setLayoutParams(lp);
-            totalExtraMargin += extraMargin;
+        // No playback buttons or too many buttons
+        layoutButtons(0, count - 1, (width - getButtonsWidth(0, count - 1)) / 2);
+    }
+
+    private int getButtonsWidth(int start, int end) {
+        int width = 0;
+        for (int i = start; i <= end; i++) {
+            width += getChildAt(i).getMeasuredWidth() + (i > start ? mButtonGap : 0);
         }
-        setMeasuredDimension(getMeasuredWidth() + totalExtraMargin, getMeasuredHeight());
+        return width;
+    }
+
+    private void layoutButtons(int start, int end, int left) {
+        for (int i = start; i <= end; i++) {
+            View child = getChildAt(i);
+            int top = (getHeight() - child.getMeasuredHeight()) / 2;
+            child.layout(left, top, left + child.getMeasuredWidth(), top + child.getMeasuredHeight());
+            left += child.getMeasuredWidth() + mButtonGap;
+        }
     }
 
     private void setFocusIndex(int index) {

@@ -22,11 +22,12 @@
     <style name="TextAppearance.Leanback.Header" parent="TextAppearance.Leanback">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/lb_browse_header_color</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:textSize">14sp</item>
     </style>
     <style name="TextAppearance.Leanback.DetailsDescriptionTitle">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">@color/lb_details_description_color</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/modern_ink</item>
         <item name="android:textSize">@dimen/lb_details_description_title_text_size</item>
         <!-- Readable on top of a bright video -->
         <item name="android:shadowColor">@color/black</item>
@@ -34,8 +35,8 @@
         <item name="android:shadowDy">1</item>
     </style>
     <style name="TextAppearance.Leanback.DetailsDescriptionSubtitle">
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="android:textColor">@color/lb_details_description_color</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/modern_ink</item>
         <item name="android:textSize">@dimen/lb_details_description_subtitle_text_size</item>
         <item name="android:shadowColor">@color/black</item>
         <item name="android:shadowRadius">6</item>
@@ -56,6 +57,54 @@
     <!-- Decrease header spacing in BrowseView -->
     <style name="BrowseHeaderStyle" parent="Widget.Leanback.Headers.VerticalGridView">
         <item name="android:verticalSpacing">@dimen/browse_headers_vertical_spacing</item>
+        <item name="android:paddingStart">@dimen/sidebar_margin_start</item>
+    </style>
+
+    <!-- Browse, search and channel pages -->
+    <style name="GridViewStyle.Page">
+        <item name="android:paddingTop">@dimen/page_grid_padding_top</item>
+        <item name="android:paddingStart">@dimen/page_card_padding_start</item>
+        <item name="android:paddingEnd">@dimen/page_card_padding_end</item>
+    </style>
+
+    <style name="RowViewStyle.Page">
+        <item name="android:paddingStart">@dimen/page_card_padding_start</item>
+        <item name="android:paddingEnd">@dimen/page_card_padding_end</item>
+    </style>
+
+    <style name="RowViewStyle.Player">
+        <item name="android:paddingStart">@dimen/player_card_padding</item>
+        <item name="android:paddingEnd">@dimen/player_card_padding</item>
+    </style>
+
+    <style name="PlayerTime" parent="Widget.Leanback.PlaybackControlsTimeStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/modern_ink</item>
+    </style>
+    <style name="PlayerTime.Secondary">
+        <item name="android:textColor">@color/card_default_text</item>
+    </style>
+
+    <!-- Account, search etc. Looks the same as icon_header_item -->
+    <style name="SidebarButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/sidebar_item_height</item>
+        <item name="android:layout_marginBottom">@dimen/browse_headers_vertical_spacing</item>
+        <item name="android:background">@drawable/sidebar_item_bg</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="SidebarButtonLabel" parent="TextAppearance.Leanback.Header">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxWidth">160sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/sidebar_item_color</item>
     </style>
 
     <!-- Color scheme: Teal (Default) -->
@@ -69,7 +118,9 @@
         <item name="cardProgressStyle">?android:attr/progressBarStyleHorizontal</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/fastlane_background</item>
         <item name="itemsVerticalGridStyle">@style/GridViewStyle</item>
-        <item name="rowHorizontalGridStyle">@style/RowViewStyle</item>
+        <item name="rowHorizontalGridStyle">@style/RowViewStyle.Player</item>
+        <item name="browsePaddingStart">@dimen/player_padding</item>
+        <item name="browsePaddingEnd">@dimen/player_padding</item>
         <!-- Disable activity transition animations -->
         <item name="android:windowAnimationStyle">@null</item>
         <!-- Make activity fullscreen -->
@@ -90,8 +141,8 @@
         <item name="cardProgressStyle">?android:attr/progressBarStyleHorizontal</item>
         <item name="appLogo">@mipmap/app_logo</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/fastlane_background</item>
-        <item name="itemsVerticalGridStyle">@style/GridViewStyle</item>
-        <item name="rowHorizontalGridStyle">@style/RowViewStyle</item>
+        <item name="itemsVerticalGridStyle">@style/GridViewStyle.Page</item>
+        <item name="rowHorizontalGridStyle">@style/RowViewStyle.Page</item>
         <item name="headersVerticalGridStyle">@style/BrowseHeaderStyle</item>
         <!-- Disable activity transition animations -->
         <item name="android:windowAnimationStyle">@null</item>
@@ -102,6 +153,8 @@
         <!-- Fix 'screen off' mode on some devices? -->
         <item tools:targetApi="18" name="android:windowOverscan">true</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="browsePaddingStart">@dimen/page_padding_start</item>
+        <item name="browsePaddingEnd">@dimen/page_padding_end</item>
     </style>
     <style name="App.Theme.Leanback.GuidedStep" parent="Theme.Leanback.GuidedStep">
         <item name="android:windowBackground">@color/shelf_background_dark</item>
@@ -140,9 +193,9 @@
 
     <!--  Color scheme: Dark Grey  -->
     <style name="App.Theme.DarkGrey.Player" parent="App.Theme.Leanback.Player">
-        <item name="playbackProgressPrimaryColor">@color/modern_accent</item>
+        <item name="playbackProgressPrimaryColor">@color/modern_ink</item>
         <item name="playbackProgressSecondaryColor">@color/modern_buffer</item>
-        <item name="playbackControlsIconHighlightColor">@color/modern_accent</item>
+        <item name="playbackControlsIconHighlightColor">@color/modern_ink</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Dark</item>
         <item name="shelfBackground">@color/modern_background</item>
         <item name="cardDefaultBackground">@color/modern_surface</item>

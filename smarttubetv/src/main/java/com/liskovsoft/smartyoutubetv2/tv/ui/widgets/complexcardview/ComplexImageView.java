@@ -112,12 +112,13 @@ public class ComplexImageView extends RelativeLayout {
         }
     }
 
-    public void setBadgeColor(int color) {
+    public void setBadgeColor(int color, int textColor) {
         if (mBadgeText == null) {
             return;
         }
 
         ((GradientDrawable) mBadgeText.getBackground().mutate()).setColor(color);
+        mBadgeText.setTextColor(textColor);
     }
 
     /**
@@ -131,7 +132,7 @@ public class ComplexImageView extends RelativeLayout {
             mProgressBar.setProgress(percent);
             mProgressBar.setVisibility(View.VISIBLE);
         } else {
-            mProgressBar.setVisibility(View.INVISIBLE);
+            mProgressBar.setVisibility(View.GONE); // the badge takes its place
         }
     }
 

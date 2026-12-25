@@ -37,16 +37,19 @@
                   android:layout_gravity="end"
                   android:paddingStart="5dp"
                   android:paddingEnd="5dp"
-                  android:paddingTop="2dp"
-                  android:paddingBottom="2dp"
-                  android:layout_marginBottom="2dp"
+                  android:paddingTop="1.5dp"
+                  android:paddingBottom="1.5dp"
+                  android:layout_marginBottom="6dp"
                   android:textSize="@dimen/card_badge_text_size"
                   style="@style/TextAppearance.Leanback.ImageCardView.Title" />
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.styled.CardProgressBar
             android:id="@+id/clip_progress"
             android:visibility="visible"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/lb_basic_card_info_badge_margin"
+            android:layout_height="2.5dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:layout_marginBottom="6dp"
             android:max="100"
             android:progress="45"/>
     </LinearLayout>

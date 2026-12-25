@@ -1,11 +1,16 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.ImageView.ScaleType;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.ImageCardView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -17,6 +22,8 @@ public class ComplexImageCardView extends ImageCardView {
     private Handler mHandler;
     private boolean mIsCardTextAutoScrollEnabled;
     private boolean mIsBadgeEnabled;
+    private Drawable mFocusBorder;
+    private int mFocusInset;
 
     public ComplexImageCardView(Context context) {
         super(context);
@@ -39,6 +46,26 @@ public class ComplexImageCardView extends ImageCardView {
     private void init() {
         mComplexImageView = findViewById(R.id.main_image_wrapper);
         mHandler = new Handler(Looper.getMainLooper());
+        mFocusBorder = ContextCompat.getDrawable(getContext(), R.drawable.card_focus_border);
+        // Space for the border
+        mFocusInset = getResources().getDimensionPixelSize(R.dimen.card_focus_inset);
+        setPadding(mFocusInset, mFocusInset, mFocusInset, mFocusInset);
+        setBackgroundColor(Color.TRANSPARENT);
+        View infoField = findViewById(R.id.info_field);
+        if (infoField != null) {
+            infoField.setBackgroundColor(Color.TRANSPARENT);
+        }
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        super.dispatchDraw(canvas);
+
+        if (isSelected()) {
+            mFocusBorder.setBounds(mComplexImageView.getLeft() - mFocusInset, mComplexImageView.getTop() - mFocusInset,
+                    mComplexImageView.getRight() + mFocusInset, mComplexImageView.getBottom() + mFocusInset);
+            mFocusBorder.draw(canvas);
+        }
     }
 
     private void enableTitleAnimation(boolean enable) {
@@ -79,8 +106,8 @@ public class ComplexImageCardView extends ImageCardView {
         }
     }
 
-    public void setBadgeColor(int color) {
-        mComplexImageView.setBadgeColor(color);
+    public void setBadgeColor(int color, int textColor) {
+        mComplexImageView.setBadgeColor(color, textColor);
     }
 
     /**
@@ -93,6 +120,8 @@ public class ComplexImageCardView extends ImageCardView {
     @Override
     public void setSelected(boolean selected) {
         super.setSelected(selected);
+
+        invalidate(); // border
 
         if (mIsCardTextAutoScrollEnabled) {
             enableTitleAnimation(selected);

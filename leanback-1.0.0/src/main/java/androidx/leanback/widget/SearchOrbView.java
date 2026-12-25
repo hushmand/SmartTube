@@ -16,7 +16,6 @@
 
 package androidx.leanback.widget;
 
-import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.Resources;
@@ -48,13 +47,11 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
     private Drawable mIconDrawable;
     private Colors mColors;
     private final float mFocusedZoom;
-    private final int mPulseDurationMs;
     private final int mScaleDurationMs;
     private final float mUnfocusedZ;
     private final float mFocusedZ;
-    private ValueAnimator mColorAnimator;
-    private boolean mColorAnimationEnabled;
-    private boolean mAttachedToWindow;
+    private final int mFocusedIconColor;
+    private boolean mFocusColorsEnabled;
 
     /**
      * A set of colors used to display the search orb.
@@ -127,17 +124,6 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
         }
     }
 
-    private final ArgbEvaluator mColorEvaluator = new ArgbEvaluator();
-
-    private final ValueAnimator.AnimatorUpdateListener mUpdateListener =
-            new ValueAnimator.AnimatorUpdateListener() {
-        @Override
-        public void onAnimationUpdate(ValueAnimator animator) {
-            Integer color = (Integer) animator.getAnimatedValue();
-            setOrbViewColor(color.intValue());
-        }
-    };
-
     private ValueAnimator mShadowFocusAnimator;
 
     private final ValueAnimator.AnimatorUpdateListener mFocusUpdateListener =
@@ -173,10 +159,9 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
 
         mFocusedZoom = context.getResources().getFraction(
                 R.fraction.lb_search_orb_focused_zoom, 1, 1);
-        mPulseDurationMs = context.getResources().getInteger(
-                R.integer.lb_search_orb_pulse_duration_ms);
         mScaleDurationMs = context.getResources().getInteger(
                 R.integer.lb_search_orb_scale_duration_ms);
+        mFocusedIconColor = res.getColor(R.color.lb_search_orb_focused_icon);
         mFocusedZ = context.getResources().getDimensionPixelSize(
                 R.dimen.lb_search_orb_focused_z);
         mUnfocusedZ = context.getResources().getDimensionPixelSize(
@@ -314,13 +299,7 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
      */
     public void setOrbColors(Colors colors) {
         mColors = colors;
-        mIcon.setColorFilter(mColors.iconColor);
-
-        if (mColorAnimator == null) {
-            setOrbViewColor(mColors.color);
-        } else {
-            enableOrbColorAnimation(true);
-        }
+        updateOrbColors();
     }
 
     /**
@@ -340,44 +319,22 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
      * </p>
      */
     public void enableOrbColorAnimation(boolean enable) {
-        mColorAnimationEnabled = enable;
-        updateColorAnimator();
+        mFocusColorsEnabled = enable;
+        updateOrbColors();
     }
 
-    private void updateColorAnimator() {
-        if (mColorAnimator != null) {
-            mColorAnimator.end();
-            mColorAnimator = null;
-        }
-        if (mColorAnimationEnabled && mAttachedToWindow) {
-            // TODO: set interpolator (material if available)
-            mColorAnimator = ValueAnimator.ofObject(mColorEvaluator,
-                    mColors.color, mColors.brightColor, mColors.color);
-            mColorAnimator.setRepeatCount(ValueAnimator.INFINITE);
-            mColorAnimator.setDuration(mPulseDurationMs * 2);
-            mColorAnimator.addUpdateListener(mUpdateListener);
-            mColorAnimator.start();
-        }
+    /**
+     * MOD: solid fill on focus instead of the pulsing
+     */
+    private void updateOrbColors() {
+        boolean isTinted = mColors.iconColor != Color.TRANSPARENT;
+        setOrbViewColor(mFocusColorsEnabled ? mColors.brightColor : mColors.color);
+        mIcon.setColorFilter(mFocusColorsEnabled && isTinted ? mFocusedIconColor : mColors.iconColor);
     }
 
     void setOrbViewColor(int color) {
         if (mSearchOrbView.getBackground() instanceof GradientDrawable) {
             ((GradientDrawable) mSearchOrbView.getBackground()).setColor(color);
         }
-    }
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        mAttachedToWindow = true;
-        updateColorAnimator();
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        mAttachedToWindow = false;
-        // Must stop infinite animation to prevent activity leak
-        updateColorAnimator();
-        super.onDetachedFromWindow();
     }
 }

@@ -770,7 +770,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         public void onItemSelected(Presenter.ViewHolder itemViewHolder, Object item,
                                    RowPresenter.ViewHolder rowViewHolder, Row row) {
             if (item instanceof Video) {
-                mBackgroundManager.setBackgroundFrom((Video) item);
 
                 checkScrollEnd((Video)item);
             }

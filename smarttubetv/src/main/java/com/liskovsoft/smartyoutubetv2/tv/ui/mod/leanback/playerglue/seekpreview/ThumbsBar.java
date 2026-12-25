@@ -17,6 +17,9 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.util.AttributeSet;
 import android.util.SparseArray;
 import android.view.View;
@@ -24,7 +27,10 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import androidx.annotation.RestrictTo;
-import androidx.leanback.R;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.RoundedBitmapDrawable;
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import static androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP;
 
@@ -305,7 +311,8 @@ public class ThumbsBar extends LinearLayout {
     public void setThumbBitmap(int index, Bitmap bitmap) {
         mBitmaps.put(index, bitmap);
         ImageView imageView = (ImageView) getChildAt(index);
-        imageView.setImageBitmap(bitmap);
+        // MOD: outline
+        imageView.setImageDrawable(bitmap != null ? createThumbDrawable(bitmap, index == getHeroIndex()) : null);
         // MOD: exclude impact to final size of invisible images
         imageView.setVisibility(bitmap != null ? View.VISIBLE : View.GONE);
     }
@@ -316,5 +323,26 @@ public class ThumbsBar extends LinearLayout {
         for (int i = 0; i < getChildCount(); i++) {
             ((ImageView) getChildAt(i)).setRotation((float) mRotation);
         }
+    }
+
+    /**
+     * Rounded corners. The hero has an outline. Sizes are relative because the drawable is scaled to the size of the view.
+     */
+    private Drawable createThumbDrawable(Bitmap bitmap, boolean isHero) {
+        int size = Math.min(bitmap.getWidth(), bitmap.getHeight());
+        RoundedBitmapDrawable thumb = RoundedBitmapDrawableFactory.create(getResources(), bitmap);
+        thumb.setCornerRadius(size * 0.06f);
+
+        if (!isHero) {
+            return thumb;
+        }
+
+        GradientDrawable outline = new GradientDrawable();
+        outline.setColor(ContextCompat.getColor(getContext(), R.color.modern_ink));
+        outline.setCornerRadius(size * 0.08f);
+        int inset = Math.max(1, Math.round(size * 0.022f));
+        LayerDrawable result = new LayerDrawable(new Drawable[]{outline, thumb});
+        result.setLayerInset(1, inset, inset, inset, inset);
+        return result;
     }
 }

@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.vineyard;
 
 import android.content.Context;
 import android.content.res.TypedArray;
+import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
@@ -30,7 +31,7 @@ public class TagCardView extends BaseCardView {
         setFocusable(false);
         setFocusableInTouchMode(false);
         setCardType(CARD_TYPE_MAIN_ONLY);
-        setBackgroundResource(R.color.primary_light);
+        setBackgroundResource(R.drawable.tag_card_bg);
 
         LayoutInflater inflater = LayoutInflater.from(getContext());
         View view = inflater.inflate(R.layout.view_tag_card, this);
@@ -42,6 +43,14 @@ public class TagCardView extends BaseCardView {
                 getContext().obtainStyledAttributes(
                         styleResId, R.styleable.lbImageCardView);
         cardAttrs.recycle();
+    }
+
+    @Override
+    protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+
+        getBackground().setLevel(gainFocus ? 1 : 0);
+        mTagNameText.setTextColor(ContextCompat.getColor(getContext(), gainFocus ? R.color.modern_background : R.color.modern_ink));
     }
 
     public void setCardText(String string) {
@@ -84,11 +93,5 @@ public class TagCardView extends BaseCardView {
     @Override
     public boolean hasOverlappingRendering() {
         return false;
-    }
-
-    public void setTextColor(int color) {
-        if (mTagNameText != null) {
-            mTagNameText.setTextColor(color);
-        }
     }
 }

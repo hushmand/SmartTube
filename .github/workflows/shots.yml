@@ -1,0 +1,35 @@
+name: Emulator Screenshots
+on:
+  push:
+    branches: [ "modern-ui-shots" ]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with: { submodules: recursive }
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with: { java-version: '17', distribution: temurin, cache: gradle }
+      - name: Build
+        run: |
+          keytool -genkeypair -keystore key.jks -storetype PKCS12 -storepass android1 -alias a -keyalg RSA -keysize 2048 -validity 100 -dname "CN=t"
+          printf 'storePassword=android1\nkeyAlias=a\nkeyPassword=android1\nstoreFile=%s\n' "$PWD/key.jks" > keystore.properties
+          chmod +x gradlew && ./gradlew assembleStbetaDebug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          script: bash ci/shots.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: { name: shots, path: out }

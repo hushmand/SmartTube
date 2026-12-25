@@ -160,6 +160,8 @@ public class UriBackgroundManager {
                 .asBitmap()
                 .load(mBackgroundURI.toString())
                 .apply(ViewUtil.glideOptions().centerCrop())
+                // Hardware bitmaps (Android 9+) can't be drawn on a canvas. See dim()
+                .disallowHardwareConfig()
                 // The card has already downloaded this image. See VideoCardPresenter
                 .diskCacheStrategy(VERSION.SDK_INT > 21 ? DiskCacheStrategy.DATA : DiskCacheStrategy.NONE)
                 .into(mImmersiveTarget);

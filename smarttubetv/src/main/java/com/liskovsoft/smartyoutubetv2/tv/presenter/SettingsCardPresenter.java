@@ -42,6 +42,7 @@ public class SettingsCardPresenter extends Presenter {
         //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
 
+        ImageView imageView = container.findViewById(R.id.settings_image);
         TextView textView = container.findViewById(R.id.settings_title);
         textView.setBackgroundColor(mDefaultBackgroundColor);
         textView.setTextColor(mDefaultTextColor);
@@ -52,12 +53,15 @@ public class SettingsCardPresenter extends Presenter {
             int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor;
             int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
             
+            container.setBackgroundColor(backgroundColor);
             textView.setBackgroundColor(backgroundColor);
             textView.setTextColor(textColor);
 
             if (hasFocus) {
+                imageView.setColorFilter(textColor); // white icon on the light background
                 ViewUtil.enableMarquee(textView);
             } else {
+                imageView.clearColorFilter();
                 ViewUtil.disableMarquee(textView);
             }
         });

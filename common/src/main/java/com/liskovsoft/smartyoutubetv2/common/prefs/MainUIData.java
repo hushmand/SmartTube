@@ -444,7 +444,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mTopButtons = Helpers.parseInt(split, 13, TOP_BUTTON_DEFAULT);
         // 14
         mThumbQuality = Helpers.parseInt(split, 15, ClickbaitRemover.THUMB_QUALITY_DEFAULT);
-        mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, true);
+        mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, false);
         mMenuItemsOrdered = Helpers.parseLongList(split, 17);
         mIsChannelsFilterEnabled = Helpers.parseBoolean(split, 18, true);
         mIsChannelSearchBarEnabled = Helpers.parseBoolean(split, 19, true);

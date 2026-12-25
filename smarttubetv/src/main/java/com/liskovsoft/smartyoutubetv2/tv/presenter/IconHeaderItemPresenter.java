@@ -46,6 +46,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+        view.getBackground().mutate().setAlpha(0); // The pill is shown on the selected item only.
 
         return new ViewHolder(view);
     }
@@ -96,6 +97,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
+        holder.view.getBackground().setAlpha(Math.round(255 * holder.getSelectLevel()));
     }
 
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {

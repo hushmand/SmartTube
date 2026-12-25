@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -7,6 +8,8 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewGroup.LayoutParams;
+import android.view.ViewGroup.MarginLayoutParams;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -17,6 +20,7 @@ import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRowPresenter;
+import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.PageRow;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
@@ -38,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigationRailView;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -56,6 +61,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
+    private NavigationRailView mNavigationRail;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -96,6 +102,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mProgressBarManager.setRootView((ViewGroup) root);
 
+        mNavigationRail = new NavigationRailView(root.getContext());
+        mNavigationRail.setVisibility(View.GONE);
+        ((ViewGroup) root).addView(mNavigationRail, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+
         return root;
     }
 
@@ -104,6 +114,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         super.onActivityCreated(savedInstanceState);
 
         setupEventListeners();
+        setupNavigationRail();
 
         prepareEntranceTransition();
 
@@ -150,9 +161,39 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
     }
 
+    /**
+     * Show icons only when the sidebar is collapsed (moved out of the screen)
+     */
+    private void setupNavigationRail() {
+        View headers = getHeadersSupportFragment().getView();
+
+        if (headers == null) {
+            return;
+        }
+
+        headers.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            boolean isCollapsed = ((MarginLayoutParams) v.getLayoutParams()).getMarginStart() < 0;
+
+            if (mNavigationRail != null && isCollapsed != (mNavigationRail.getVisibility() == View.VISIBLE)) {
+                mHandler.post(() -> { // can't change the layout during the layout pass
+                    if (mNavigationRail != null) {
+                        mNavigationRail.show(isCollapsed);
+                    }
+                });
+            }
+        });
+    }
+
+    private void updateNavigationRail() {
+        if (mNavigationRail != null) {
+            mNavigationRail.update(mSectionRowAdapter, getSelectedPosition());
+        }
+    }
+
     private void setupFragmentFactory() {
         mSectionFragmentFactory = new BrowseSectionFragmentFactory(
                 (row) -> {
+                    updateNavigationRail();
                     focusOnContentIfNeeded();
                     mBrowsePresenter.onSectionFocused(getSelectedHeaderId());
                 }
@@ -178,6 +219,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         // This Adapter is used to render the MainFragment sidebar labels.
         mSectionRowAdapter = new ArrayObjectAdapter(new ListRowPresenter());
         setAdapter(mSectionRowAdapter);
+
+        mSectionRowAdapter.registerObserver(new ObjectAdapter.DataObserver() {
+            @Override
+            public void onChanged() {
+                updateNavigationRail();
+            }
+        });
     }
 
     private void setupUi() {
@@ -197,7 +245,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         //setTitle(getString(R.string.browse_title));
 
         // Set fastLane (or headers) background color
-        setBrandColor(ContextCompat.getColor(getContext(), brandColorRes));
+        // Transparent if it's the same as the screen background. Otherwise, it will cover the image of the focused video.
+        setBrandColor(brandColorRes == Helpers.getThemeAttr(getContext(), R.attr.shelfBackground) ?
+                Color.TRANSPARENT : ContextCompat.getColor(getContext(), brandColorRes));
 
         // Set search icon color.
         setSearchAffordanceColor(ContextCompat.getColor(getContext(), brandAccentColorRes));
@@ -442,6 +492,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void onDestroyView() {
         mSectionFragmentFactory.cleanup();
+        mNavigationRail = null;
 
         super.onDestroyView();
     }

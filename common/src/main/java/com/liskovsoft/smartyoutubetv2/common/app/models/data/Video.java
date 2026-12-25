@@ -300,6 +300,22 @@ public final class Video {
         return secondTitle;
     }
 
+    /**
+     * Channel and date only. The items between them (views, handle etc) are skipped.
+     */
+    public String getShortInfo() {
+        String info = Helpers.toString(getSecondTitle());
+        String author = getAuthor();
+
+        if (author == null || info == null) {
+            return author != null ? author : info;
+        }
+
+        String[] items = info.split(TERTIARY_TEXT_DELIM);
+
+        return items.length < 3 ? author : author + " " + TERTIARY_TEXT_DELIM + " " + items[items.length - 1].trim();
+    }
+
     public CharSequence getSecondTitleFull() {
         // Don't sync future translation because of not precise info
         return metadataSecondTitle != null && !isUpcoming ? metadataSecondTitle : secondTitle;

@@ -49,7 +49,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     private final List<VideoGroup> mPendingUpdates = new ArrayList<>();
     private VideoGroupPresenter mMainPresenter;
     private VideoCardPresenter mCardPresenter;
-    private ShortsCardPresenter mShortsPresenter;
+    private VideoCardPresenter mShortsPresenter;
     private int mSelectedRowIndex = -1;
     private ChannelHeaderCallback mChannelHeaderCallback;
 
@@ -58,8 +58,8 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         super.onCreate(savedInstanceState);
         
         mMainPresenter = getMainPresenter();
-        mCardPresenter = new VideoCardPresenter();
-        mShortsPresenter = new ShortsCardPresenter();
+        mCardPresenter = createCardPresenter(false);
+        mShortsPresenter = createCardPresenter(true);
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
 
         setupAdapter();
@@ -72,6 +72,14 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     }
 
     protected abstract VideoGroupPresenter getMainPresenter();
+
+    protected VideoCardPresenter createCardPresenter(boolean isShorts) {
+        return isShorts ? new ShortsCardPresenter() : new VideoCardPresenter();
+    }
+
+    protected void onVideoSelected(Video item) {
+        mBackgroundManager.setBackgroundFrom(item);
+    }
 
     private void applyPendingUpdates() {
         // prevent modification within update method
@@ -354,7 +362,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         public void onItemSelected(Presenter.ViewHolder itemViewHolder, Object item,
                                    RowPresenter.ViewHolder rowViewHolder, Row row) {
             if (item instanceof Video) {
-                mBackgroundManager.setBackgroundFrom((Video) item);
+                onVideoSelected((Video) item);
 
                 mMainPresenter.onVideoItemSelected((Video) item);
 

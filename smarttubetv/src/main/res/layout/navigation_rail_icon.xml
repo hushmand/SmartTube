@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/navigation_rail_icon_size"
+    android:layout_height="@dimen/navigation_rail_icon_size"
+    android:layout_marginStart="11dp"
+    android:layout_marginTop="5dp"
+    android:layout_marginBottom="5dp"
+    android:alpha="0.65"
+    android:importantForAccessibility="no"
+    android:padding="6dp" />

@@ -6,7 +6,7 @@
 
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:clipChildren="false"
@@ -186,18 +186,14 @@
             android:id="@+id/controls_dock"
             android:layout_width="match_parent"
             android:layout_height="@dimen/lb_control_button_height"
-            android:layoutDirection="ltr"
-            android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
-            tools:ignore="RtlHardcoded" />
+            android:layoutDirection="ltr" />
 
         <!-- Optional buttons. Empty by default. -->
         <FrameLayout
             android:id="@+id/secondary_controls_dock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layoutDirection="ltr"
-            android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
-            tools:ignore="RtlHardcoded" />
+            android:layoutDirection="ltr" />
 
     </com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView>
 </LinearLayout>

@@ -5,7 +5,15 @@ shot(){ sleep 1; adb exec-out screencap -p > "out/$1.png"; }
 adb install -r smarttubetv/build/outputs/apk/stbeta/debug/*_x86.apk
 adb logcat -c
 adb shell am start -n $A; sleep 25; shot 01-home
-key DPAD_LEFT DPAD_LEFT; sleep 2; shot 02-sidebar
+key DPAD_RIGHT DPAD_RIGHT; sleep 2; shot 01b-home-right
+key DPAD_DOWN; sleep 3; shot 01c-home-row2
+for i in $(seq 12); do adb shell input keyevent KEYCODE_DPAD_RIGHT; done; sleep 3; shot 01d-home-fast
+adb shell dumpsys gfxinfo $P > out/gfxinfo.txt
+key DPAD_UP; sleep 2; shot 01e-home-up
+for i in $(seq 20); do adb shell input keyevent KEYCODE_DPAD_LEFT; done; sleep 3; shot 02-sidebar
+key DPAD_DOWN; sleep 6; shot 02b-section2
+key DPAD_RIGHT; sleep 3; shot 02c-section2-content
+key DPAD_LEFT DPAD_LEFT DPAD_UP; sleep 5
 for i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 0.5; done
 sleep 4; key DPAD_RIGHT DPAD_RIGHT; shot 03-settings
 key DPAD_CENTER; sleep 3; shot 04-dialog

@@ -773,7 +773,11 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
             mMainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT);
             tweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT);
             mMainUIData.setMenuItemEnabled(MainUIData.MENU_ITEM_DEFAULT);
-            BrowsePresenter.instance(getContext()).enableAllSections(true);
+            BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_HOME, true);
+            BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_MUSIC, true);
+            BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true);
+            BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_HISTORY, true);
+            BrowsePresenter.instance(getContext()).enableSection(MediaGroup.TYPE_USER_PLAYLISTS, true);
             tweaksData.setSuggestionsDisabled(false);
             mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL);
             searchData.setPopularSearchesDisabled(false);

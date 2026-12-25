@@ -22,15 +22,6 @@
             android:fontFamily="sans-serif-medium"
             style="?attr/browseTitleTextStyle"
             android:visibility="gone" />
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
-            android:id="@+id/global_date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="@dimen/pip_title_date_size"
-            android:textColor="@color/card_default_text_secondary"
-            android:fontFamily="sans-serif"
-            style="?attr/browseTitleTextStyle"
-            android:visibility="gone" />
     </LinearLayout>
 
     <FrameLayout android:layout_width="wrap_content"

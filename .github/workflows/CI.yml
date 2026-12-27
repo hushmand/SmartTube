@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # publish the release
     env:
       HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
       HAS_VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY != '' }}
@@ -31,6 +33,10 @@ jobs:
           # Keep the original code to make the nightly and original builds interchangeable
           sed -i "s/versionName \"\(.*\)\"/versionName \"\1-nightly-${{ github.run_number }}\"/" smarttubetv/build.gradle
           echo "VERSION_NAME=$(grep "versionName" smarttubetv/build.gradle | head -n 1 | awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
+          # The in-app updater compares version codes, so every build needs a higher one
+          VERSION_CODE=$(( $(awk '$1 == "versionCode" {print $2; exit}' smarttubetv/build.gradle) + ${{ github.run_number }} ))
+          sed -i "s/versionCode .*/versionCode $VERSION_CODE/" smarttubetv/build.gradle
+          echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
 
       - name: Configure Build Signing
         if: ${{ env.HAS_SIGNING_KEY == 'true' }}
@@ -127,3 +133,29 @@ jobs:
           name: SmartTube_${{ steps.get_version.outputs.VERSION_NAME }}_x86
           path: ./smarttubetv/build/outputs/apk/stbeta/release/*_x86.apk
           if-no-files-found: error
+
+      # Settings > About > Check for updates reads smarttube.json from the latest release.
+      # Needs the permanent signing key: Android refuses an update signed with another key.
+      - name: Publish Update
+        if: ${{ env.HAS_SIGNING_KEY == 'true' && github.ref == 'refs/heads/modern-ui' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ steps.get_version.outputs.VERSION_NAME }}
+          VERSION_CODE: ${{ steps.get_version.outputs.VERSION_CODE }}
+        run: |
+          APK_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$VERSION_NAME/SmartTube_beta_${VERSION_NAME}"
+          # A manual run has no pushed commits, so use the last one
+          jq --arg name "$VERSION_NAME" --argjson code "$VERSION_CODE" --arg url "$APK_URL" --arg last "$(git log -1 --format=%s)" '{
+            package: {
+              downloadUrlList: [$url + "_armeabi-v7a.apk"],
+              "downloadUrlList_arm64-v8a": [$url + "_arm64-v8a.apk"],
+              downloadUrlList_x86: [$url + "_x86.apk"]
+            },
+            ($name): {
+              versionCode: $code,
+              changelog: ([.commits[]?.message | split("\n")[0]] | if . == [] then [$last] else . end)
+            }
+          }' "$GITHUB_EVENT_PATH" > smarttube.json
+          jq -r --arg name "$VERSION_NAME" '.[$name].changelog[] | "- " + .' smarttube.json > notes.md
+          gh release create "$VERSION_NAME" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "$VERSION_NAME" --notes-file notes.md \
+            smarttube.json smarttubetv/build/outputs/apk/stbeta/release/*.apk

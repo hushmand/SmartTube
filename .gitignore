@@ -71,3 +71,5 @@ tmp/
 fabric.properties
 *BAK.java
 hs_err_pid*.log
+# permanent APK signing key, never commit
+/SmartTube-signing-key/

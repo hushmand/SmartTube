@@ -77,6 +77,7 @@
     <string name="player_only_pause">فقط توقف ویدیو</string>
     <string name="check_for_updates">بررسی بروزرسانی‌ها</string>
     <string name="update_not_found">شما از آخرین نسخه استفاده می‌کنید</string>
+    <string name="update_check_started">در حال بررسی و دانلود بروزرسانی. ممکن است تا یک دقیقه طول بکشد…</string>
     <string name="update_in_progress">لطفا صبر کنید…</string>
     <string name="player_ui_hide_behavior">پنهان کردن خودکار رابط کاربری</string>
     <string name="option_never">هرگز</string>

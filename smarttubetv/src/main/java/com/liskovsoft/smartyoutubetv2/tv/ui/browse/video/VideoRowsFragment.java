@@ -138,7 +138,7 @@ public class VideoRowsFragment extends MultipleRowsFragment {
         String author = mSelectedVideo.getAuthor();
         String info = Helpers.toString(mSelectedVideo.getSecondTitle());
         String shortInfo = info != null && author != null && info.startsWith(author) ?
-                info.substring(author.length()).replaceFirst("^[\\s" + Video.TERTIARY_TEXT_DELIM + "]+", "") : info;
+                info.substring(author.length()).replaceFirst("^[\\s\\u00A0" + Video.TERTIARY_TEXT_DELIM + "]+", "") : info;
 
         mHero.findViewById(R.id.hero_author).setVisibility(author != null && !author.isEmpty() ? View.VISIBLE : View.INVISIBLE);
         setText(mHero, R.id.hero_author_icon, author != null && !author.isEmpty() ? author.substring(0, author.offsetByCodePoints(0, 1)) : null);
